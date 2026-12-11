@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spawn Choice Tree</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; color: #000; font: 11px/1.3 Helvetica, Arial, sans-serif; }
+  svg { width: 100%; height: 100%; display: block; cursor: grab; }
+  svg:active { cursor: grabbing; }
+  path { fill: none; stroke: #000; stroke-width: 0.7; stroke-opacity: 0.45; }
+  path.r { stroke: #d00; stroke-opacity: 0.8; }
+  circle { fill: #000; }
+  .r circle { fill: #d00; } .r text { fill: #d00; }
+  .m text { fill: #000; font-style: italic; opacity: 0.45; }
+  text { fill: #000; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+  #key { position: fixed; top: 12px; left: 16px; background: #fff; border: 1px solid #000; padding: 8px 10px; max-width: 300px; }
+  #key b { display: block; font-size: 13px; margin-bottom: 4px; }
+  #key .red { color: #d00; }
+  #key button { margin-top: 6px; font: inherit; background: #fff; border: 1px solid #000; padding: 2px 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="key">
+  <b>Spawn points → slots → choices</b>
+  Black: changes the simulation.<br>
+  <span class="red">Red: cosmetic only, no effect on any value.</span><br>
+  "unlocks:" is the slot a choice opens up.<br>
+  150 options in update.json, 16 cosmetic.<br>Scroll to zoom, drag to move.<br>
+  <button id="reset">Reset view</button>
+</div>
+<svg id="c" viewBox="-330 -30 1740 2117" xmlns="http://www.w3.org/2000/svg">
+<g id="z">
+<path d="M0,998.8C115.0,998.8 115.0,0.0 230,0.0"/>
+<path d="M230,0.0C345.0,0.0 345.0,0.0 460,0.0"/>
+<path d="M0,998.8C115.0,998.8 115.0,97.8 230,97.8"/>
+<path d="M230,97.8C345.0,97.8 345.0,34.0 460,34.0"/>
+<path d="M460,34.0C575.0,34.0 575.0,17.0 690,17.0"/>
+<path d="M690,17.0C805.0,17.0 805.0,17.0 920,17.0"/>
+<path d="M920,17.0C1035.0,17.0 1035.0,17.0 1150,17.0"/>
+<path d="M460,34.0C575.0,34.0 575.0,34.0 690,34.0"/>
+<path d="M690,34.0C805.0,34.0 805.0,34.0 920,34.0"/>
+<path d="M920,34.0C1035.0,34.0 1035.0,34.0 1150,34.0"/>
+<path d="M460,34.0C575.0,34.0 575.0,51.0 690,51.0"/>
+<path d="M230,97.8C345.0,97.8 345.0,80.8 460,80.8"/>
+<path d="M460,80.8C575.0,80.8 575.0,68.0 690,68.0"/>
+<path d="M460,80.8C575.0,80.8 575.0,93.5 690,93.5"/>
+<path d="M690,93.5C805.0,93.5 805.0,93.5 920,93.5"/>
+<path d="M920,93.5C1035.0,93.5 1035.0,85.0 1150,85.0"/>
+<path d="M920,93.5C1035.0,93.5 1035.0,102.0 1150,102.0"/>
+<path d="M230,97.8C345.0,97.8 345.0,127.5 460,127.5"/>
+<path d="M460,127.5C575.0,127.5 575.0,119.0 690,119.0"/>
+<path d="M460,127.5C575.0,127.5 575.0,136.0 690,136.0"/>
+<path d="M230,97.8C345.0,97.8 345.0,161.5 460,161.5"/>
+<path d="M460,161.5C575.0,161.5 575.0,153.0 690,153.0"/>
+<path d="M460,161.5C575.0,161.5 575.0,170.0 690,170.0"/>
+<path d="M0,998.8C115.0,998.8 115.0,229.5 230,229.5"/>
+<path d="M230,229.5C345.0,229.5 345.0,229.5 460,229.5"/>
+<path d="M460,229.5C575.0,229.5 575.0,187.0 690,187.0"/>
+<path d="M460,229.5C575.0,229.5 575.0,204.0 690,204.0"/>
+<path d="M460,229.5C575.0,229.5 575.0,221.0 690,221.0"/>
+<path d="M460,229.5C575.0,229.5 575.0,238.0 690,238.0"/>
+<path d="M460,229.5C575.0,229.5 575.0,255.0 690,255.0"/>
+<path d="M460,229.5C575.0,229.5 575.0,272.0 690,272.0"/>
+<path d="M0,998.8C115.0,998.8 115.0,395.2 230,395.2"/>
+<path d="M230,395.2C345.0,395.2 345.0,323.0 460,323.0"/>
+<path d="M460,323.0C575.0,323.0 575.0,289.0 690,289.0"/>
+<path d="M460,323.0C575.0,323.0 575.0,306.0 690,306.0"/>
+<path d="M460,323.0C575.0,323.0 575.0,323.0 690,323.0"/>
+<path d="M460,323.0C575.0,323.0 575.0,340.0 690,340.0"/>
+<path d="M460,323.0C575.0,323.0 575.0,357.0 690,357.0"/>
+<path d="M230,395.2C345.0,395.2 345.0,395.2 460,395.2"/>
+<path d="M460,395.2C575.0,395.2 575.0,382.5 690,382.5"/>
+<path d="M690,382.5C805.0,382.5 805.0,382.5 920,382.5"/>
+<path d="M920,382.5C1035.0,382.5 1035.0,374.0 1150,374.0"/>
+<path d="M920,382.5C1035.0,382.5 1035.0,391.0 1150,391.0"/>
+<path d="M460,395.2C575.0,395.2 575.0,408.0 690,408.0"/>
+<path d="M230,395.2C345.0,395.2 345.0,433.5 460,433.5"/>
+<path d="M460,433.5C575.0,433.5 575.0,425.0 690,425.0"/>
+<path d="M460,433.5C575.0,433.5 575.0,442.0 690,442.0"/>
+<path d="M230,395.2C345.0,395.2 345.0,467.5 460,467.5"/>
+<path d="M460,467.5C575.0,467.5 575.0,459.0 690,459.0"/>
+<path d="M460,467.5C575.0,467.5 575.0,476.0 690,476.0"/>
+<path d="M0,998.8C115.0,998.8 115.0,586.5 230,586.5"/>
+<path d="M230,586.5C345.0,586.5 345.0,501.5 460,501.5"/>
+<path d="M460,501.5C575.0,501.5 575.0,493.0 690,493.0"/>
+<path d="M460,501.5C575.0,501.5 575.0,510.0 690,510.0"/>
+<path d="M230,586.5C345.0,586.5 345.0,569.5 460,569.5"/>
+<path d="M460,569.5C575.0,569.5 575.0,527.0 690,527.0"/>
+<path d="M460,569.5C575.0,569.5 575.0,544.0 690,544.0"/>
+<path d="M460,569.5C575.0,569.5 575.0,561.0 690,561.0"/>
+<path d="M460,569.5C575.0,569.5 575.0,578.0 690,578.0"/>
+<path d="M460,569.5C575.0,569.5 575.0,595.0 690,595.0"/>
+<path d="M460,569.5C575.0,569.5 575.0,612.0 690,612.0"/>
+<path d="M230,586.5C345.0,586.5 345.0,671.5 460,671.5"/>
+<path d="M460,671.5C575.0,671.5 575.0,629.0 690,629.0"/>
+<path d="M460,671.5C575.0,671.5 575.0,646.0 690,646.0"/>
+<path d="M460,671.5C575.0,671.5 575.0,663.0 690,663.0"/>
+<path d="M460,671.5C575.0,671.5 575.0,680.0 690,680.0"/>
+<path d="M460,671.5C575.0,671.5 575.0,697.0 690,697.0"/>
+<path d="M460,671.5C575.0,671.5 575.0,714.0 690,714.0"/>
+<path d="M0,998.8C115.0,998.8 115.0,1207.0 230,1207.0"/>
+<path d="M230,1207.0C345.0,1207.0 345.0,841.5 460,841.5"/>
+<path d="M460,841.5C575.0,841.5 575.0,731.0 690,731.0"/>
+<path d="M460,841.5C575.0,841.5 575.0,748.0 690,748.0"/>
+<path d="M460,841.5C575.0,841.5 575.0,765.0 690,765.0"/>
+<path d="M460,841.5C575.0,841.5 575.0,782.0 690,782.0"/>
+<path d="M460,841.5C575.0,841.5 575.0,799.0 690,799.0"/>
+<path d="M460,841.5C575.0,841.5 575.0,816.0 690,816.0"/>
+<path d="M460,841.5C575.0,841.5 575.0,833.0 690,833.0"/>
+<path d="M460,841.5C575.0,841.5 575.0,850.0 690,850.0"/>
+<path d="M460,841.5C575.0,841.5 575.0,867.0 690,867.0"/>
+<path class="r" d="M460,841.5C575.0,841.5 575.0,884.0 690,884.0"/>
+<path class="r" d="M460,841.5C575.0,841.5 575.0,901.0 690,901.0"/>
+<path class="r" d="M460,841.5C575.0,841.5 575.0,918.0 690,918.0"/>
+<path class="r" d="M460,841.5C575.0,841.5 575.0,935.0 690,935.0"/>
+<path class="r" d="M460,841.5C575.0,841.5 575.0,952.0 690,952.0"/>
+<path d="M230,1207.0C345.0,1207.0 345.0,986.0 460,986.0"/>
+<path d="M460,986.0C575.0,986.0 575.0,969.0 690,969.0"/>
+<path d="M460,986.0C575.0,986.0 575.0,986.0 690,986.0"/>
+<path d="M460,986.0C575.0,986.0 575.0,1003.0 690,1003.0"/>
+<path d="M230,1207.0C345.0,1207.0 345.0,1079.5 460,1079.5"/>
+<path d="M460,1079.5C575.0,1079.5 575.0,1020.0 690,1020.0"/>
+<path d="M460,1079.5C575.0,1079.5 575.0,1037.0 690,1037.0"/>
+<path d="M460,1079.5C575.0,1079.5 575.0,1054.0 690,1054.0"/>
+<path d="M460,1079.5C575.0,1079.5 575.0,1071.0 690,1071.0"/>
+<path d="M460,1079.5C575.0,1079.5 575.0,1088.0 690,1088.0"/>
+<path d="M460,1079.5C575.0,1079.5 575.0,1105.0 690,1105.0"/>
+<path d="M460,1079.5C575.0,1079.5 575.0,1122.0 690,1122.0"/>
+<path d="M460,1079.5C575.0,1079.5 575.0,1139.0 690,1139.0"/>
+<path d="M230,1207.0C345.0,1207.0 345.0,1215.5 460,1215.5"/>
+<path d="M460,1215.5C575.0,1215.5 575.0,1156.0 690,1156.0"/>
+<path d="M460,1215.5C575.0,1215.5 575.0,1173.0 690,1173.0"/>
+<path d="M460,1215.5C575.0,1215.5 575.0,1190.0 690,1190.0"/>
+<path d="M460,1215.5C575.0,1215.5 575.0,1207.0 690,1207.0"/>
+<path d="M460,1215.5C575.0,1215.5 575.0,1224.0 690,1224.0"/>
+<path d="M460,1215.5C575.0,1215.5 575.0,1241.0 690,1241.0"/>
+<path d="M460,1215.5C575.0,1215.5 575.0,1258.0 690,1258.0"/>
+<path d="M460,1215.5C575.0,1215.5 575.0,1275.0 690,1275.0"/>
+<path d="M230,1207.0C345.0,1207.0 345.0,1351.5 460,1351.5"/>
+<path d="M460,1351.5C575.0,1351.5 575.0,1292.0 690,1292.0"/>
+<path d="M460,1351.5C575.0,1351.5 575.0,1309.0 690,1309.0"/>
+<path d="M460,1351.5C575.0,1351.5 575.0,1326.0 690,1326.0"/>
+<path d="M460,1351.5C575.0,1351.5 575.0,1343.0 690,1343.0"/>
+<path d="M460,1351.5C575.0,1351.5 575.0,1360.0 690,1360.0"/>
+<path d="M460,1351.5C575.0,1351.5 575.0,1377.0 690,1377.0"/>
+<path d="M460,1351.5C575.0,1351.5 575.0,1394.0 690,1394.0"/>
+<path d="M460,1351.5C575.0,1351.5 575.0,1411.0 690,1411.0"/>
+<path d="M230,1207.0C345.0,1207.0 345.0,1487.5 460,1487.5"/>
+<path d="M460,1487.5C575.0,1487.5 575.0,1428.0 690,1428.0"/>
+<path d="M460,1487.5C575.0,1487.5 575.0,1445.0 690,1445.0"/>
+<path d="M460,1487.5C575.0,1487.5 575.0,1462.0 690,1462.0"/>
+<path d="M460,1487.5C575.0,1487.5 575.0,1479.0 690,1479.0"/>
+<path d="M460,1487.5C575.0,1487.5 575.0,1496.0 690,1496.0"/>
+<path d="M460,1487.5C575.0,1487.5 575.0,1513.0 690,1513.0"/>
+<path d="M460,1487.5C575.0,1487.5 575.0,1530.0 690,1530.0"/>
+<path d="M460,1487.5C575.0,1487.5 575.0,1547.0 690,1547.0"/>
+<path d="M230,1207.0C345.0,1207.0 345.0,1572.5 460,1572.5"/>
+<path d="M460,1572.5C575.0,1572.5 575.0,1564.0 690,1564.0"/>
+<path d="M460,1572.5C575.0,1572.5 575.0,1581.0 690,1581.0"/>
+<path d="M0,998.8C115.0,998.8 115.0,1755.2 230,1755.2"/>
+<path d="M230,1755.2C345.0,1755.2 345.0,1640.5 460,1640.5"/>
+<path d="M460,1640.5C575.0,1640.5 575.0,1598.0 690,1598.0"/>
+<path class="r" d="M690,1598.0C805.0,1598.0 805.0,1598.0 920,1598.0"/>
+<path class="r" d="M920,1598.0C1035.0,1598.0 1035.0,1598.0 1150,1598.0"/>
+<path d="M460,1640.5C575.0,1640.5 575.0,1615.0 690,1615.0"/>
+<path class="r" d="M460,1640.5C575.0,1640.5 575.0,1632.0 690,1632.0"/>
+<path class="r" d="M460,1640.5C575.0,1640.5 575.0,1649.0 690,1649.0"/>
+<path class="r" d="M460,1640.5C575.0,1640.5 575.0,1666.0 690,1666.0"/>
+<path class="r" d="M460,1640.5C575.0,1640.5 575.0,1683.0 690,1683.0"/>
+<path d="M230,1755.2C345.0,1755.2 345.0,1751.0 460,1751.0"/>
+<path d="M460,1751.0C575.0,1751.0 575.0,1700.0 690,1700.0"/>
+<path d="M460,1751.0C575.0,1751.0 575.0,1717.0 690,1717.0"/>
+<path d="M460,1751.0C575.0,1751.0 575.0,1734.0 690,1734.0"/>
+<path d="M460,1751.0C575.0,1751.0 575.0,1751.0 690,1751.0"/>
+<path d="M460,1751.0C575.0,1751.0 575.0,1768.0 690,1768.0"/>
+<path class="r" d="M460,1751.0C575.0,1751.0 575.0,1785.0 690,1785.0"/>
+<path d="M460,1751.0C575.0,1751.0 575.0,1802.0 690,1802.0"/>
+<path d="M230,1755.2C345.0,1755.2 345.0,1870.0 460,1870.0"/>
+<path d="M460,1870.0C575.0,1870.0 575.0,1819.0 690,1819.0"/>
+<path d="M460,1870.0C575.0,1870.0 575.0,1836.0 690,1836.0"/>
+<path d="M460,1870.0C575.0,1870.0 575.0,1853.0 690,1853.0"/>
+<path d="M460,1870.0C575.0,1870.0 575.0,1870.0 690,1870.0"/>
+<path d="M460,1870.0C575.0,1870.0 575.0,1887.0 690,1887.0"/>
+<path class="r" d="M460,1870.0C575.0,1870.0 575.0,1904.0 690,1904.0"/>
+<path d="M460,1870.0C575.0,1870.0 575.0,1921.0 690,1921.0"/>
+<path d="M0,998.8C115.0,998.8 115.0,1938.0 230,1938.0"/>
+<path d="M230,1938.0C345.0,1938.0 345.0,1938.0 460,1938.0"/>
+<path d="M0,998.8C115.0,998.8 115.0,1997.5 230,1997.5"/>
+<path d="M230,1997.5C345.0,1997.5 345.0,1997.5 460,1997.5"/>
+<path d="M460,1997.5C575.0,1997.5 575.0,1955.0 690,1955.0"/>
+<path d="M460,1997.5C575.0,1997.5 575.0,1972.0 690,1972.0"/>
+<path d="M460,1997.5C575.0,1997.5 575.0,1989.0 690,1989.0"/>
+<path d="M460,1997.5C575.0,1997.5 575.0,2006.0 690,2006.0"/>
+<path d="M460,1997.5C575.0,1997.5 575.0,2023.0 690,2023.0"/>
+<path class="r" d="M460,1997.5C575.0,1997.5 575.0,2040.0 690,2040.0"/>
+<g class="m"><circle cx="460" cy="0.0" r="2.6"/><text x="466" y="0.0" dy="0.32em" text-anchor="start">no choices yet</text></g>
+<g class=""><circle cx="230" cy="0.0" r="2.6"/><text x="224" y="0.0" dy="0.32em" text-anchor="end">SP 1</text></g>
+<g class=""><circle cx="1150" cy="17.0" r="2.6"/><text x="1156" y="17.0" dy="0.32em" text-anchor="start">bike_lanes_spawn_2</text></g>
+<g class=""><circle cx="920" cy="17.0" r="2.6"/><text x="914" y="17.0" dy="0.32em" text-anchor="end">unlocks: on the sidewalk extension</text></g>
+<g class=""><circle cx="690" cy="17.0" r="2.6"/><text x="684" y="17.0" dy="0.32em" text-anchor="end">sidewalk_extension_spawn_2</text></g>
+<g class=""><circle cx="1150" cy="34.0" r="2.6"/><text x="1156" y="34.0" dy="0.32em" text-anchor="start">bike_lane_protection</text></g>
+<g class=""><circle cx="920" cy="34.0" r="2.6"/><text x="914" y="34.0" dy="0.32em" text-anchor="end">unlocks: bike lane options</text></g>
+<g class=""><circle cx="690" cy="34.0" r="2.6"/><text x="684" y="34.0" dy="0.32em" text-anchor="end">bike_lanes_spawn_2</text></g>
+<g class=""><circle cx="690" cy="51.0" r="2.6"/><text x="696" y="51.0" dy="0.32em" text-anchor="start">parking</text></g>
+<g class=""><circle cx="460" cy="34.0" r="2.6"/><text x="454" y="34.0" dy="0.32em" text-anchor="end">lane_1/8</text></g>
+<g class=""><circle cx="690" cy="68.0" r="2.6"/><text x="696" y="68.0" dy="0.32em" text-anchor="start">car_lanes_spawn_2</text></g>
+<g class=""><circle cx="1150" cy="85.0" r="2.6"/><text x="1156" y="85.0" dy="0.32em" text-anchor="start">nothing</text></g>
+<g class=""><circle cx="1150" cy="102.0" r="2.6"/><text x="1156" y="102.0" dy="0.32em" text-anchor="start">bus_stop</text></g>
+<g class=""><circle cx="920" cy="93.5" r="2.6"/><text x="914" y="93.5" dy="0.32em" text-anchor="end">unlocks: bus stop</text></g>
+<g class=""><circle cx="690" cy="93.5" r="2.6"/><text x="684" y="93.5" dy="0.32em" text-anchor="end">bus_lanes_spawn_2</text></g>
+<g class=""><circle cx="460" cy="80.8" r="2.6"/><text x="454" y="80.8" dy="0.32em" text-anchor="end">lane_2/7</text></g>
+<g class=""><circle cx="690" cy="119.0" r="2.6"/><text x="696" y="119.0" dy="0.32em" text-anchor="start">car_lanes_spawn_2</text></g>
+<g class=""><circle cx="690" cy="136.0" r="2.6"/><text x="696" y="136.0" dy="0.32em" text-anchor="start">bus_lanes_spawn_2</text></g>
+<g class=""><circle cx="460" cy="127.5" r="2.6"/><text x="454" y="127.5" dy="0.32em" text-anchor="end">lane_3/6</text></g>
+<g class=""><circle cx="690" cy="153.0" r="2.6"/><text x="696" y="153.0" dy="0.32em" text-anchor="start">nothing</text></g>
+<g class=""><circle cx="690" cy="170.0" r="2.6"/><text x="696" y="170.0" dy="0.32em" text-anchor="start">protected intersection</text></g>
+<g class=""><circle cx="460" cy="161.5" r="2.6"/><text x="454" y="161.5" dy="0.32em" text-anchor="end">intersection</text></g>
+<g class=""><circle cx="230" cy="97.8" r="2.6"/><text x="224" y="97.8" dy="0.32em" text-anchor="end">SP 2</text></g>
+<g class=""><circle cx="690" cy="187.0" r="2.6"/><text x="696" y="187.0" dy="0.32em" text-anchor="start">tram_line_center</text></g>
+<g class=""><circle cx="690" cy="204.0" r="2.6"/><text x="696" y="204.0" dy="0.32em" text-anchor="start">sport_facility</text></g>
+<g class=""><circle cx="690" cy="221.0" r="2.6"/><text x="696" y="221.0" dy="0.32em" text-anchor="start">car_lanes_spawn_2</text></g>
+<g class=""><circle cx="690" cy="238.0" r="2.6"/><text x="696" y="238.0" dy="0.32em" text-anchor="start">parking</text></g>
+<g class=""><circle cx="690" cy="255.0" r="2.6"/><text x="696" y="255.0" dy="0.32em" text-anchor="start">playground</text></g>
+<g class=""><circle cx="690" cy="272.0" r="2.6"/><text x="696" y="272.0" dy="0.32em" text-anchor="start">middle part alley</text></g>
+<g class=""><circle cx="460" cy="229.5" r="2.6"/><text x="454" y="229.5" dy="0.32em" text-anchor="end">middle lane (needs carsharing at SP 4)</text></g>
+<g class=""><circle cx="230" cy="229.5" r="2.6"/><text x="224" y="229.5" dy="0.32em" text-anchor="end">SP 3 · Tram way and middle lane m…</text></g>
+<g class=""><circle cx="690" cy="289.0" r="2.6"/><text x="696" y="289.0" dy="0.32em" text-anchor="start">urban_furniture</text></g>
+<g class=""><circle cx="690" cy="306.0" r="2.6"/><text x="696" y="306.0" dy="0.32em" text-anchor="start">carsharing</text></g>
+<g class=""><circle cx="690" cy="323.0" r="2.6"/><text x="696" y="323.0" dy="0.32em" text-anchor="start">ev_switch (all cars electric)</text></g>
+<g class=""><circle cx="690" cy="340.0" r="2.6"/><text x="696" y="340.0" dy="0.32em" text-anchor="start">speed_limit</text></g>
+<g class=""><circle cx="690" cy="357.0" r="2.6"/><text x="696" y="357.0" dy="0.32em" text-anchor="start">bike parking</text></g>
+<g class=""><circle cx="460" cy="323.0" r="2.6"/><text x="454" y="323.0" dy="0.32em" text-anchor="end">pocket modules (max 4)</text></g>
+<g class=""><circle cx="1150" cy="374.0" r="2.6"/><text x="1156" y="374.0" dy="0.32em" text-anchor="start">parcel station + loading bay</text></g>
+<g class=""><circle cx="1150" cy="391.0" r="2.6"/><text x="1156" y="391.0" dy="0.32em" text-anchor="start">Wi-Fi + charging station (solar)</text></g>
+<g class=""><circle cx="920" cy="382.5" r="2.6"/><text x="914" y="382.5" dy="0.32em" text-anchor="end">unlocks: freed a/f strip</text></g>
+<g class=""><circle cx="690" cy="382.5" r="2.6"/><text x="684" y="382.5" dy="0.32em" text-anchor="end">ns_outer_parking_spawn_4_0</text></g>
+<g class=""><circle cx="690" cy="408.0" r="2.6"/><text x="696" y="408.0" dy="0.32em" text-anchor="start">ns_outer_parking_spawn_4_1</text></g>
+<g class=""><circle cx="460" cy="395.2" r="2.6"/><text x="454" y="395.2" dy="0.32em" text-anchor="end">lane_a/f</text></g>
+<g class=""><circle cx="690" cy="425.0" r="2.6"/><text x="696" y="425.0" dy="0.32em" text-anchor="start">car_lanes_spawn_4</text></g>
+<g class=""><circle cx="690" cy="442.0" r="2.6"/><text x="696" y="442.0" dy="0.32em" text-anchor="start">bike_lanes_spawn_4</text></g>
+<g class=""><circle cx="460" cy="433.5" r="2.6"/><text x="454" y="433.5" dy="0.32em" text-anchor="end">lane_b/e</text></g>
+<g class=""><circle cx="690" cy="459.0" r="2.6"/><text x="696" y="459.0" dy="0.32em" text-anchor="start">car_lanes_spawn_4</text></g>
+<g class=""><circle cx="690" cy="476.0" r="2.6"/><text x="696" y="476.0" dy="0.32em" text-anchor="start">bike_lanes_spawn_4</text></g>
+<g class=""><circle cx="460" cy="467.5" r="2.6"/><text x="454" y="467.5" dy="0.32em" text-anchor="end">lane_c/d</text></g>
+<g class=""><circle cx="230" cy="395.2" r="2.6"/><text x="224" y="395.2" dy="0.32em" text-anchor="end">SP 4 · At this node players can f…</text></g>
+<g class=""><circle cx="690" cy="493.0" r="2.6"/><text x="696" y="493.0" dy="0.32em" text-anchor="start">nothing</text></g>
+<g class=""><circle cx="690" cy="510.0" r="2.6"/><text x="696" y="510.0" dy="0.32em" text-anchor="start">green_facades</text></g>
+<g class=""><circle cx="460" cy="501.5" r="2.6"/><text x="454" y="501.5" dy="0.32em" text-anchor="end">facade</text></g>
+<g class=""><circle cx="690" cy="527.0" r="2.6"/><text x="696" y="527.0" dy="0.32em" text-anchor="start">normal roof</text></g>
+<g class=""><circle cx="690" cy="544.0" r="2.6"/><text x="696" y="544.0" dy="0.32em" text-anchor="start">solar on old roof</text></g>
+<g class=""><circle cx="690" cy="561.0" r="2.6"/><text x="696" y="561.0" dy="0.32em" text-anchor="start">extension</text></g>
+<g class=""><circle cx="690" cy="578.0" r="2.6"/><text x="696" y="578.0" dy="0.32em" text-anchor="start">extension + green roof</text></g>
+<g class=""><circle cx="690" cy="595.0" r="2.6"/><text x="696" y="595.0" dy="0.32em" text-anchor="start">extension + solar</text></g>
+<g class=""><circle cx="690" cy="612.0" r="2.6"/><text x="696" y="612.0" dy="0.32em" text-anchor="start">rooftop garden</text></g>
+<g class=""><circle cx="460" cy="569.5" r="2.6"/><text x="454" y="569.5" dy="0.32em" text-anchor="end">roof set A (3 roofs)</text></g>
+<g class=""><circle cx="690" cy="629.0" r="2.6"/><text x="696" y="629.0" dy="0.32em" text-anchor="start">normal roof</text></g>
+<g class=""><circle cx="690" cy="646.0" r="2.6"/><text x="696" y="646.0" dy="0.32em" text-anchor="start">solar on old roof</text></g>
+<g class=""><circle cx="690" cy="663.0" r="2.6"/><text x="696" y="663.0" dy="0.32em" text-anchor="start">extension</text></g>
+<g class=""><circle cx="690" cy="680.0" r="2.6"/><text x="696" y="680.0" dy="0.32em" text-anchor="start">extension + green roof</text></g>
+<g class=""><circle cx="690" cy="697.0" r="2.6"/><text x="696" y="697.0" dy="0.32em" text-anchor="start">extension + solar</text></g>
+<g class=""><circle cx="690" cy="714.0" r="2.6"/><text x="696" y="714.0" dy="0.32em" text-anchor="start">rooftop garden</text></g>
+<g class=""><circle cx="460" cy="671.5" r="2.6"/><text x="454" y="671.5" dy="0.32em" text-anchor="end">roof set B (2 roofs)</text></g>
+<g class=""><circle cx="230" cy="586.5" r="2.6"/><text x="224" y="586.5" dy="0.32em" text-anchor="end">SP 5 · observation point</text></g>
+<g class=""><circle cx="690" cy="731.0" r="2.6"/><text x="696" y="731.0" dy="0.32em" text-anchor="start">kindergarten</text></g>
+<g class=""><circle cx="690" cy="748.0" r="2.6"/><text x="696" y="748.0" dy="0.32em" text-anchor="start">sport hall</text></g>
+<g class=""><circle cx="690" cy="765.0" r="2.6"/><text x="696" y="765.0" dy="0.32em" text-anchor="start">co-working</text></g>
+<g class=""><circle cx="690" cy="782.0" r="2.6"/><text x="696" y="782.0" dy="0.32em" text-anchor="start">makers space</text></g>
+<g class=""><circle cx="690" cy="799.0" r="2.6"/><text x="696" y="799.0" dy="0.32em" text-anchor="start">retail</text></g>
+<g class=""><circle cx="690" cy="816.0" r="2.6"/><text x="696" y="816.0" dy="0.32em" text-anchor="start">supermarket</text></g>
+<g class=""><circle cx="690" cy="833.0" r="2.6"/><text x="696" y="833.0" dy="0.32em" text-anchor="start">mobility hub (micro-hub)</text></g>
+<g class=""><circle cx="690" cy="850.0" r="2.6"/><text x="696" y="850.0" dy="0.32em" text-anchor="start">car park (+25 spaces)</text></g>
+<g class=""><circle cx="690" cy="867.0" r="2.6"/><text x="696" y="867.0" dy="0.32em" text-anchor="start">park</text></g>
+<g class="r"><circle cx="690" cy="884.0" r="2.6"/><text x="696" y="884.0" dy="0.32em" text-anchor="start">car_park_lower</text></g>
+<g class="r"><circle cx="690" cy="901.0" r="2.6"/><text x="696" y="901.0" dy="0.32em" text-anchor="start">retail_lower</text></g>
+<g class="r"><circle cx="690" cy="918.0" r="2.6"/><text x="696" y="918.0" dy="0.32em" text-anchor="start">office</text></g>
+<g class="r"><circle cx="690" cy="935.0" r="2.6"/><text x="696" y="935.0" dy="0.32em" text-anchor="start">spa</text></g>
+<g class="r"><circle cx="690" cy="952.0" r="2.6"/><text x="696" y="952.0" dy="0.32em" text-anchor="start">data_center</text></g>
+<g class=""><circle cx="460" cy="841.5" r="2.6"/><text x="454" y="841.5" dy="0.32em" text-anchor="end">stack floor 1</text></g>
+<g class=""><circle cx="690" cy="969.0" r="2.6"/><text x="696" y="969.0" dy="0.32em" text-anchor="start">playground</text></g>
+<g class=""><circle cx="690" cy="986.0" r="2.6"/><text x="696" y="986.0" dy="0.32em" text-anchor="start">sport_facility</text></g>
+<g class=""><circle cx="690" cy="1003.0" r="2.6"/><text x="696" y="1003.0" dy="0.32em" text-anchor="start">parking</text></g>
+<g class=""><circle cx="460" cy="986.0" r="2.6"/><text x="454" y="986.0" dy="0.32em" text-anchor="end">middle lane</text></g>
+<g class=""><circle cx="690" cy="1020.0" r="2.6"/><text x="696" y="1020.0" dy="0.32em" text-anchor="start">kindergarten</text></g>
+<g class=""><circle cx="690" cy="1037.0" r="2.6"/><text x="696" y="1037.0" dy="0.32em" text-anchor="start">sport hall</text></g>
+<g class=""><circle cx="690" cy="1054.0" r="2.6"/><text x="696" y="1054.0" dy="0.32em" text-anchor="start">co-working</text></g>
+<g class=""><circle cx="690" cy="1071.0" r="2.6"/><text x="696" y="1071.0" dy="0.32em" text-anchor="start">makers space</text></g>
+<g class=""><circle cx="690" cy="1088.0" r="2.6"/><text x="696" y="1088.0" dy="0.32em" text-anchor="start">retail</text></g>
+<g class=""><circle cx="690" cy="1105.0" r="2.6"/><text x="696" y="1105.0" dy="0.32em" text-anchor="start">supermarket</text></g>
+<g class=""><circle cx="690" cy="1122.0" r="2.6"/><text x="696" y="1122.0" dy="0.32em" text-anchor="start">mobility hub (micro-hub)</text></g>
+<g class=""><circle cx="690" cy="1139.0" r="2.6"/><text x="696" y="1139.0" dy="0.32em" text-anchor="start">car park (+25 spaces)</text></g>
+<g class=""><circle cx="460" cy="1079.5" r="2.6"/><text x="454" y="1079.5" dy="0.32em" text-anchor="end">stack floor 2 (needs kindergarten, sport hall, co-working, makers space, retail, supermarket, mobility hub (micro-hub), car park (+25 spaces) at SP 6)</text></g>
+<g class=""><circle cx="690" cy="1156.0" r="2.6"/><text x="696" y="1156.0" dy="0.32em" text-anchor="start">kindergarten</text></g>
+<g class=""><circle cx="690" cy="1173.0" r="2.6"/><text x="696" y="1173.0" dy="0.32em" text-anchor="start">sport hall</text></g>
+<g class=""><circle cx="690" cy="1190.0" r="2.6"/><text x="696" y="1190.0" dy="0.32em" text-anchor="start">co-working</text></g>
+<g class=""><circle cx="690" cy="1207.0" r="2.6"/><text x="696" y="1207.0" dy="0.32em" text-anchor="start">makers space</text></g>
+<g class=""><circle cx="690" cy="1224.0" r="2.6"/><text x="696" y="1224.0" dy="0.32em" text-anchor="start">retail</text></g>
+<g class=""><circle cx="690" cy="1241.0" r="2.6"/><text x="696" y="1241.0" dy="0.32em" text-anchor="start">supermarket</text></g>
+<g class=""><circle cx="690" cy="1258.0" r="2.6"/><text x="696" y="1258.0" dy="0.32em" text-anchor="start">mobility hub (micro-hub)</text></g>
+<g class=""><circle cx="690" cy="1275.0" r="2.6"/><text x="696" y="1275.0" dy="0.32em" text-anchor="start">car park (+25 spaces)</text></g>
+<g class=""><circle cx="460" cy="1215.5" r="2.6"/><text x="454" y="1215.5" dy="0.32em" text-anchor="end">stack floor 3 (needs kindergarten, sport hall, co-working, makers space, retail, supermarket, mobility hub (micro-hub), car park (+25 spaces) at SP 6)</text></g>
+<g class=""><circle cx="690" cy="1292.0" r="2.6"/><text x="696" y="1292.0" dy="0.32em" text-anchor="start">kindergarten</text></g>
+<g class=""><circle cx="690" cy="1309.0" r="2.6"/><text x="696" y="1309.0" dy="0.32em" text-anchor="start">sport hall</text></g>
+<g class=""><circle cx="690" cy="1326.0" r="2.6"/><text x="696" y="1326.0" dy="0.32em" text-anchor="start">co-working</text></g>
+<g class=""><circle cx="690" cy="1343.0" r="2.6"/><text x="696" y="1343.0" dy="0.32em" text-anchor="start">makers space</text></g>
+<g class=""><circle cx="690" cy="1360.0" r="2.6"/><text x="696" y="1360.0" dy="0.32em" text-anchor="start">retail</text></g>
+<g class=""><circle cx="690" cy="1377.0" r="2.6"/><text x="696" y="1377.0" dy="0.32em" text-anchor="start">supermarket</text></g>
+<g class=""><circle cx="690" cy="1394.0" r="2.6"/><text x="696" y="1394.0" dy="0.32em" text-anchor="start">mobility hub (micro-hub)</text></g>
+<g class=""><circle cx="690" cy="1411.0" r="2.6"/><text x="696" y="1411.0" dy="0.32em" text-anchor="start">car park (+25 spaces)</text></g>
+<g class=""><circle cx="460" cy="1351.5" r="2.6"/><text x="454" y="1351.5" dy="0.32em" text-anchor="end">stack floor 4 (needs kindergarten, sport hall, co-working, makers space, retail, supermarket, mobility hub (micro-hub), car park (+25 spaces) at SP 6)</text></g>
+<g class=""><circle cx="690" cy="1428.0" r="2.6"/><text x="696" y="1428.0" dy="0.32em" text-anchor="start">kindergarten</text></g>
+<g class=""><circle cx="690" cy="1445.0" r="2.6"/><text x="696" y="1445.0" dy="0.32em" text-anchor="start">sport hall</text></g>
+<g class=""><circle cx="690" cy="1462.0" r="2.6"/><text x="696" y="1462.0" dy="0.32em" text-anchor="start">co-working</text></g>
+<g class=""><circle cx="690" cy="1479.0" r="2.6"/><text x="696" y="1479.0" dy="0.32em" text-anchor="start">makers space</text></g>
+<g class=""><circle cx="690" cy="1496.0" r="2.6"/><text x="696" y="1496.0" dy="0.32em" text-anchor="start">retail</text></g>
+<g class=""><circle cx="690" cy="1513.0" r="2.6"/><text x="696" y="1513.0" dy="0.32em" text-anchor="start">supermarket</text></g>
+<g class=""><circle cx="690" cy="1530.0" r="2.6"/><text x="696" y="1530.0" dy="0.32em" text-anchor="start">mobility hub (micro-hub)</text></g>
+<g class=""><circle cx="690" cy="1547.0" r="2.6"/><text x="696" y="1547.0" dy="0.32em" text-anchor="start">car park (+25 spaces)</text></g>
+<g class=""><circle cx="460" cy="1487.5" r="2.6"/><text x="454" y="1487.5" dy="0.32em" text-anchor="end">stack floor 5 (needs kindergarten, sport hall, co-working, makers space, retail, supermarket, mobility hub (micro-hub), car park (+25 spaces) at SP 6)</text></g>
+<g class=""><circle cx="690" cy="1564.0" r="2.6"/><text x="696" y="1564.0" dy="0.32em" text-anchor="start">no high-rise</text></g>
+<g class=""><circle cx="690" cy="1581.0" r="2.6"/><text x="696" y="1581.0" dy="0.32em" text-anchor="start">high-rise (50/50 office–residential)</text></g>
+<g class=""><circle cx="460" cy="1572.5" r="2.6"/><text x="454" y="1572.5" dy="0.32em" text-anchor="end">high-rise (on top of floor 5) (needs kindergarten, sport hall, co-working, makers space, retail, supermarket, mobility hub (micro-hub), car park (+25 spaces) at SP 6)</text></g>
+<g class=""><circle cx="230" cy="1207.0" r="2.6"/><text x="224" y="1207.0" dy="0.32em" text-anchor="end">SP 6 · Here players can change th…</text></g>
+<g class="r"><circle cx="1150" cy="1598.0" r="2.6"/><text x="1156" y="1598.0" dy="0.32em" text-anchor="start">(empty option)</text></g>
+<g class="r"><circle cx="920" cy="1598.0" r="2.6"/><text x="914" y="1598.0" dy="0.32em" text-anchor="end">unlocks: café extras</text></g>
+<g class=""><circle cx="690" cy="1598.0" r="2.6"/><text x="684" y="1598.0" dy="0.32em" text-anchor="end">cafe</text></g>
+<g class=""><circle cx="690" cy="1615.0" r="2.6"/><text x="696" y="1615.0" dy="0.32em" text-anchor="start">unused groundfloor</text></g>
+<g class="r"><circle cx="690" cy="1632.0" r="2.6"/><text x="696" y="1632.0" dy="0.32em" text-anchor="start">kindergarten</text></g>
+<g class="r"><circle cx="690" cy="1649.0" r="2.6"/><text x="696" y="1649.0" dy="0.32em" text-anchor="start">bicycle shop</text></g>
+<g class="r"><circle cx="690" cy="1666.0" r="2.6"/><text x="696" y="1666.0" dy="0.32em" text-anchor="start">bakery</text></g>
+<g class="r"><circle cx="690" cy="1683.0" r="2.6"/><text x="696" y="1683.0" dy="0.32em" text-anchor="start">New option</text></g>
+<g class=""><circle cx="460" cy="1640.5" r="2.6"/><text x="454" y="1640.5" dy="0.32em" text-anchor="end">café</text></g>
+<g class=""><circle cx="690" cy="1700.0" r="2.6"/><text x="696" y="1700.0" dy="0.32em" text-anchor="start">urban_furniture</text></g>
+<g class=""><circle cx="690" cy="1717.0" r="2.6"/><text x="696" y="1717.0" dy="0.32em" text-anchor="start">blue_infrastructure</text></g>
+<g class=""><circle cx="690" cy="1734.0" r="2.6"/><text x="696" y="1734.0" dy="0.32em" text-anchor="start">plaza_trees</text></g>
+<g class=""><circle cx="690" cy="1751.0" r="2.6"/><text x="696" y="1751.0" dy="0.32em" text-anchor="start">quiet_garden</text></g>
+<g class=""><circle cx="690" cy="1768.0" r="2.6"/><text x="696" y="1768.0" dy="0.32em" text-anchor="start">accessible_comfort_station</text></g>
+<g class="r"><circle cx="690" cy="1785.0" r="2.6"/><text x="696" y="1785.0" dy="0.32em" text-anchor="start">kiosk</text></g>
+<g class=""><circle cx="690" cy="1802.0" r="2.6"/><text x="696" y="1802.0" dy="0.32em" text-anchor="start">community_pavilion</text></g>
+<g class=""><circle cx="460" cy="1751.0" r="2.6"/><text x="454" y="1751.0" dy="0.32em" text-anchor="end">public space</text></g>
+<g class=""><circle cx="690" cy="1819.0" r="2.6"/><text x="696" y="1819.0" dy="0.32em" text-anchor="start">urban_furniture</text></g>
+<g class=""><circle cx="690" cy="1836.0" r="2.6"/><text x="696" y="1836.0" dy="0.32em" text-anchor="start">blue_infrastructure</text></g>
+<g class=""><circle cx="690" cy="1853.0" r="2.6"/><text x="696" y="1853.0" dy="0.32em" text-anchor="start">plaza_trees</text></g>
+<g class=""><circle cx="690" cy="1870.0" r="2.6"/><text x="696" y="1870.0" dy="0.32em" text-anchor="start">quiet_garden</text></g>
+<g class=""><circle cx="690" cy="1887.0" r="2.6"/><text x="696" y="1887.0" dy="0.32em" text-anchor="start">accessible_comfort_station</text></g>
+<g class="r"><circle cx="690" cy="1904.0" r="2.6"/><text x="696" y="1904.0" dy="0.32em" text-anchor="start">kiosk</text></g>
+<g class=""><circle cx="690" cy="1921.0" r="2.6"/><text x="696" y="1921.0" dy="0.32em" text-anchor="start">community_pavilion</text></g>
+<g class=""><circle cx="460" cy="1870.0" r="2.6"/><text x="454" y="1870.0" dy="0.32em" text-anchor="end">public space slot ×4</text></g>
+<g class=""><circle cx="230" cy="1755.2" r="2.6"/><text x="224" y="1755.2" dy="0.32em" text-anchor="end">SP 7 · public space conflicts and…</text></g>
+<g class="m"><circle cx="460" cy="1938.0" r="2.6"/><text x="466" y="1938.0" dy="0.32em" text-anchor="start">no choices yet</text></g>
+<g class=""><circle cx="230" cy="1938.0" r="2.6"/><text x="224" y="1938.0" dy="0.32em" text-anchor="end">SP 8</text></g>
+<g class=""><circle cx="690" cy="1955.0" r="2.6"/><text x="696" y="1955.0" dy="0.32em" text-anchor="start">club / bar</text></g>
+<g class=""><circle cx="690" cy="1972.0" r="2.6"/><text x="696" y="1972.0" dy="0.32em" text-anchor="start">social housing / Baugruppe</text></g>
+<g class=""><circle cx="690" cy="1989.0" r="2.6"/><text x="696" y="1989.0" dy="0.32em" text-anchor="start">luxury housing (one facade)</text></g>
+<g class=""><circle cx="690" cy="2006.0" r="2.6"/><text x="696" y="2006.0" dy="0.32em" text-anchor="start">hotel / short-term apartments</text></g>
+<g class=""><circle cx="690" cy="2023.0" r="2.6"/><text x="696" y="2023.0" dy="0.32em" text-anchor="start">playground with greening</text></g>
+<g class="r"><circle cx="690" cy="2040.0" r="2.6"/><text x="696" y="2040.0" dy="0.32em" text-anchor="start">gastronomy</text></g>
+<g class=""><circle cx="460" cy="1997.5" r="2.6"/><text x="454" y="1997.5" dy="0.32em" text-anchor="end">lot B</text></g>
+<g class=""><circle cx="230" cy="1997.5" r="2.6"/><text x="224" y="1997.5" dy="0.32em" text-anchor="end">SP 9</text></g>
+<g class=""><circle cx="0" cy="998.8" r="2.6"/><text x="-6" y="998.8" dy="0.32em" text-anchor="end">street</text></g>
+</g>
+</svg>
+<script>
+  // Zoom and pan by changing the viewBox. Nothing else moves.
+  const svg = document.getElementById('c');
+  const start = svg.getAttribute('viewBox').split(' ').map(Number);
+  let vb = start.slice();
+  const set = () => svg.setAttribute('viewBox', vb.join(' '));
+  const toSvg = (cx, cy) => {
+    const r = svg.getBoundingClientRect();
+    const s = Math.max(vb[2] / r.width, vb[3] / r.height);
+    const ox = vb[0] + (vb[2] - r.width * s) / 2, oy = vb[1] + (vb[3] - r.height * s) / 2;
+    return [ox + (cx - r.left) * s, oy + (cy - r.top) * s, s];
+  };
+  svg.addEventListener('wheel', e => {
+    e.preventDefault();
+    const [x, y] = toSvg(e.clientX, e.clientY);
+    const k = Math.exp(e.deltaY * 0.0015);
+    vb = [x - (x - vb[0]) * k, y - (y - vb[1]) * k, vb[2] * k, vb[3] * k];
+    set();
+  }, { passive: false });
+  let drag = null;
+  svg.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const s = toSvg(0, 0)[2];
+    vb[0] -= (e.clientX - drag[0]) * s; vb[1] -= (e.clientY - drag[1]) * s;
+    drag = [e.clientX, e.clientY]; set();
+  });
+  svg.addEventListener('pointerup', () => drag = null);
+  document.getElementById('reset').onclick = () => { vb = start.slice(); set(); };
+</script>
+</body>
+</html>

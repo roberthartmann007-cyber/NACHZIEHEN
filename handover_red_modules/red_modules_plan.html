@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red modules → sim · plan after the testing workshop</title>
+<style>
+:root { --ink:#111; --mute:#6b6b6b; --line:#e2e2e2; --red:#A40130; --sim:#111; --game:#2d4fd8; --fb:#1f7a4d; --hold:#9a9a9a; --bg:#fbfaf7; --good:#1f7a4d; --bad:#b3261e; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+nav { position:sticky; top:0; z-index:5; background:rgba(251,250,247,.94); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); display:flex; gap:4px; padding:10px 28px; flex-wrap:wrap; }
+nav a { color:var(--ink); text-decoration:none; font-size:13px; padding:4px 10px; border:1px solid var(--line); border-radius:99px; background:#fff; }
+nav a:hover { border-color:var(--ink); }
+nav .x { margin-left:auto; background:var(--ink); color:#fff; border-color:var(--ink); }
+main { max-width:1120px; margin:0 auto; padding:36px 28px 120px; }
+h1 { font-size:40px; line-height:1.08; letter-spacing:-.02em; margin:0 0 10px; font-weight:700; max-width:860px; }
+h1 em { font-style:normal; color:var(--red); }
+.meta { color:var(--mute); font-size:13px; margin-bottom:26px; }
+h2 { font-size:24px; letter-spacing:-.01em; margin:56px 0 14px; padding-top:14px; border-top:2px solid var(--ink); }
+h3 { font-size:18px; margin:0; }
+h4 { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); margin:0 0 6px; }
+.lede { font-size:17px; max-width:820px; }
+.stats { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin:22px 0 8px; }
+.stats div { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+.stats b { display:block; font-size:28px; letter-spacing:-.02em; }
+.stats span { font-size:12px; color:var(--mute); line-height:1.3; display:block; }
+.dec li { margin:3px 0; }
+.item { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin:16px 0; }
+.item header { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.iid { font:600 12px/1 ui-monospace, Menlo, monospace; background:var(--ink); color:#fff; padding:5px 7px; border-radius:6px; }
+.chips { display:flex; gap:6px; margin-left:auto; }
+.chip { font-size:11px; font-weight:600; padding:3px 9px; border-radius:99px; border:1.5px solid; }
+.chip.sim { color:var(--sim); } .chip.game { color:var(--game); } .chip.fb { color:var(--fb); } .chip.hold { color:var(--hold); }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+.cols p { margin:0 0 9px; }
+.tables { margin-top:12px; }
+table { border-collapse:collapse; width:100%; font-size:13px; }
+.mt th, .mt td, .dt th, .dt td { border-bottom:1px solid var(--line); padding:5px 8px 5px 0; text-align:left; vertical-align:top; }
+.mt th, .dt th { font-size:11px; color:var(--mute); font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+.dt { max-width:620px; }
+.dt caption { text-align:left; padding:0 0 6px; font-size:13px; } .dt caption span { color:var(--mute); }
+.num { text-align:right !important; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.g { color:var(--good); font-weight:600; } .b { color:var(--bad); font-weight:600; } .n { color:var(--mute); }
+.u { color:var(--mute); font-weight:400; font-size:11px; }
+td.old { color:var(--red); font-family:ui-monospace, Menlo, monospace; font-size:12px; }
+.k { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:2px 6px; border-radius:4px; background:#eee; }
+.k.cut { background:#fbe3e1; color:var(--bad); } .k.merge { background:#e9edfb; color:var(--game); } .k.move { background:#fff2d6; color:#8a5a00; }
+.k.connect, .k.rename { background:#e3f3ea; color:var(--fb); }
+code { font:12px ui-monospace, Menlo, monospace; background:#f2f1ec; padding:1px 4px; border-radius:4px; }
+pre { font:12px/1.5 ui-monospace, Menlo, monospace; background:#f2f1ec; padding:10px 12px; border-radius:8px; overflow:auto; }
+.small, .note { font-size:13px; color:var(--mute); }
+.fbk { border-left:3px solid var(--fb); padding-left:10px; }
+.muted { color:var(--mute); }
+details { margin-top:12px; font-size:13px; } summary { cursor:pointer; color:var(--mute); }
+.fb { margin-top:16px; padding-top:14px; border-top:1px dashed var(--line); display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:start; }
+.choice { display:flex; flex-direction:column; gap:3px; font-size:13px; min-width:92px; }
+textarea { width:100%; min-height:58px; font:14px/1.45 inherit; font-family:inherit; border:1px solid var(--line); border-radius:8px; padding:8px 10px; resize:vertical; background:#fcfcfa; }
+textarea:focus { outline:2px solid var(--ink); outline-offset:-1px; }
+.item.done { border-color:#b9d8c6; }
+#final { background:var(--ink); color:#fff; border-radius:16px; padding:26px 26px 22px; margin-top:56px; }
+#final h2 { border:0; margin:0 0 6px; padding:0; color:#fff; }
+#final p { color:#cfcfcf; margin:0 0 12px; }
+#final textarea { min-height:140px; background:#1d1d1d; color:#fff; border-color:#333; }
+.btns { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; align-items:center; }
+button { font:600 14px inherit; font-family:inherit; padding:10px 16px; border-radius:99px; border:1px solid #fff; background:#fff; color:var(--ink); cursor:pointer; }
+button.ghost { background:transparent; color:#fff; }
+#status { font-size:13px; color:#bbb; }
+#outbox { margin-top:14px; } #outbox textarea { min-height:260px; font:12px/1.45 ui-monospace, Menlo, monospace; }
+.steps li { margin:5px 0; }
+.cite { font-size:11px; color:var(--game); text-decoration:none; margin-left:2px; vertical-align:super; }
+.srcs li { margin:4px 0; font-size:13px; } .srcs a { color:var(--game); }
+.chain { display:flex; align-items:stretch; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.cb { flex:1; min-width:150px; border:1px solid var(--line); border-radius:10px; padding:9px 11px; font-size:12.5px; line-height:1.4; background:#fcfcfa; }
+.cb b { display:block; font-size:12px; margin-bottom:3px; }
+.cb.core { border-color:var(--ink); background:#fff; } .cb.in { border-color:#b9d8c6; } .cb.out { border-color:#f0c2bd; }
+.arrow { align-self:center; font-size:18px; color:var(--mute); }
+.tables2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:14px; }
+@media (max-width:860px) { .tables2 { grid-template-columns:1fr; } }
+@media (max-width:860px) { .cols { grid-template-columns:1fr; } .stats { grid-template-columns:repeat(2,1fr); } h1 { font-size:30px; } }
+</style></head><body>
+<nav><a href='#start'>Before anything: fix the start</a><a href='#sp4'>SP 4</a><a href='#second'>Second-row delivery (SP 4 + SP 6)</a><a href='#sp5'>SP 5</a><a href='#sp6'>SP 6</a><a href='#sp9'>SP 9</a><a href='#sp7'>SP 7</a><a href='#shared'>Shared parts</a><a href="#sources">Sources</a><a href="#steps">Steps</a><a class="x" href="#final">Comment + export</a></nav>
+<main>
+<h1>Connecting the <em>red</em> modules to the sim</h1>
+<div class="meta">Draft plan · 2026-12-11 · decisions from the meeting after the testing workshop · model <code>update.json</code>
+(HEAD) · numbers from the editor's CES engine on a scratch copy (<code>.tmp/meeting_plan/proto.json</code>); <code>update.json</code> is unchanged</div>
+<p class="lede">Each red option now either connects to a node already in the sim, merges into one that does, or is cut by the meeting.
+The draft adds as little as possible: 8 switches and 10 small helper nodes. Every new module comes with a sim link, a game role and/or
+feedback, and an upside and a downside. Choose agree / change / drop / later under each item, add a comment, and export at the end.
+The next session implements from that file.</p>
+
+<div class="stats">
+  <div><b>33</b><span>red option slots today (29 different labels)</span></div>
+  <div><b>0</b><span>red after this plan, outside SP 7 (on hold)</span></div>
+  <div><b>8</b><span>new player switches (nodes the spawn map writes)</span></div>
+  <div><b>11</b><span>new helper / output nodes</span></div>
+  <div><b>+1</b><span>new option (“extension + solar”); 7 options merged or cut</span></div>
+  <div><b>±0</b><span>change to today's values: all checks pass</span></div>
+</div>
+<h2>Meeting decisions this plan follows</h2>
+<ul class="dec">
+<li>All red modules get connected to the sim; each one is placed on the <b>sim / game / feedback</b> levels, shown as chips.</li>
+<li>Roof options: normal, solar on the old roof, extension (plain, green or solar on top), rooftop garden.</li>
+<li>The club is on the lot at the start; there is no replacement when it is removed.</li>
+<li>The stack drops the data centre and spa, keeps co-working, and moves the office into the tower.</li>
+<li>The high-rise is about 50/50 office and residential; the player does not choose.</li>
+<li>SP 7 is on hold.</li>
+<li>Open, answered here as proposals: the high-rise effect (I8), functions versus residents (I9). Still open: solar (I4), green roof versus garden (I5).</li>
+</ul>
+<p class="small">Chips: <span class="chip sim">Sim</span> changes values · <span class="chip game">Game / mini-game</span> spawn-map or
+gameplay logic · <span class="chip fb">Feedback</span> what players see and hear · <span class="chip hold">On hold</span>.
+Red monospace = the option as it is named in update.json today. Green change = better, red = worse.</p>
+<section id='start'><h2>Before anything: fix the start</h2>
+<p class="lede">Four start values have drifted since commit <code>72d4a20</code>, probably from editor
+sliders that got saved. This matters here, because the SP 6 floors only have an effect when their
+destination nodes start at 0.</p>
+<table class="mt"><thead><tr><th>node</th><th>agreed start</th><th>in update.json now</th><th>effect of the drift</th></tr></thead><tbody>
+<tr><td><code>school</code></td><td>0</td><td class="b">1</td><td>the kindergarten floor would add nothing</td></tr>
+<tr><td><code>park</code></td><td>0</td><td class="b">1</td><td>the SP 9 playground would add nothing</td></tr>
+<tr><td><code>protected_intersection</code></td><td>0</td><td class="b">4</td><td>bike attractiveness is too high at the start</td></tr>
+<tr><td><code>local_services</code></td><td>1</td><td class="b">0</td><td>the retail floor would wrongly count as new</td></tr>
+</tbody></table>
+<p>All numbers on this page use the agreed start. The EV-switch handover figures (health 27.17 and
+others) were measured on the drifted values.</p>
+
+<article class="item" id="I0">
+  <header><span class="iid">I0</span><h3>Re-pin the four start values before connecting anything</h3><div class="chips"><span class='chip sim'>Sim</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><p>No module change.</p></div>
+    <div><h4>Sim effect</h4><p>Rerun <code>set_start_state.py</code> and add <code>local_services: 1</code> to its table.</p></div>
+  </div>
+  
+  
+  <div class="fb" data-item="I0">
+    <div class="choice">
+      <label><input type="radio" name="d-I0" value="agree"> agree</label>
+      <label><input type="radio" name="d-I0" value="change"> change</label>
+      <label><input type="radio" name="d-I0" value="drop"> drop</label>
+      <label><input type="radio" name="d-I0" value="later"> later</label>
+    </div>
+    <textarea placeholder="Agree, or say which of the four really exist on Torstraße today"></textarea>
+  </div>
+</article></section><section id='sp4'><h2>SP 4 · freed parking strip (a/f)</h2>
+<article class="item" id="I1">
+  <header><span class="iid">I1</span><h3>Wi-Fi + charging station (solar)</h3><div class="chips"><span class='chip sim'>Sim</span><span class='chip fb'>Feedback</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><table class='mt'><tbody><tr><td class='old'>wifi_and_charging_solar_powered</td><td><span class='k connect'>connect</span></td><td>Wi-Fi + charging station (solar-powered)</td><td><code>public_wifi</code></td></tr></tbody></table></div>
+    <div><h4>Sim effect</h4><p>The meeting asked for a small rise in public space quality, as a general score for
+positive use of public space. The station adds a fifth term to the space activity index:
+<code>+ 0.05·public_wifi</code>, the same weight as the sidewalk-extension seating term.</p>
+<p>Space activity goes from 0 to 11.3, public space quality +2.82,
+pedestrians +17/h, health +0.14.</p>
+<p class="fbk"><b>Feedback:</b> NPCs gather around the station with their phones.</p></div>
+  </div>
+  <div class="tables"><table class='dt'><caption><b>Wi-Fi + charging station on the freed a/f strip</b> <span>against street today</span></caption><thead><tr><th></th><th>before</th><th>after</th><th>change</th></tr></thead><tbody><tr><td>cars</td><td class='num'>5 485</td><td class='num'>5 474</td><td class='num g'>−11 <span class='u'>veh/h</span></td></tr><tr><td>displaced cars</td><td class='num'>1 649</td><td class='num'>1 640</td><td class='num g'>−9 <span class='u'>veh/h</span></td></tr><tr><td>trip demand</td><td class='num'>9 586</td><td class='num'>9 566</td><td class='num g'>−20 <span class='u'>people/h</span></td></tr><tr><td>noise</td><td class='num'>78.89</td><td class='num'>78.88</td><td class='num g'>−0.01 <span class='u'>dB</span></td></tr><tr><td>NO₂</td><td class='num'>50.65</td><td class='num'>50.56</td><td class='num g'>−0.09 <span class='u'>µg/m³</span></td></tr><tr><td>health index</td><td class='num'>23.56</td><td class='num'>23.70</td><td class='num g'>+0.14 <span class='u'></span></td></tr><tr><td>public space quality</td><td class='num'>2.33</td><td class='num'>5.15</td><td class='num g'>+2.82 <span class='u'></span></td></tr><tr><td>space activity</td><td class='num'>0.0</td><td class='num'>11.3</td><td class='num g'>+11.3 <span class='u'></span></td></tr><tr><td>pedestrians</td><td class='num'>105</td><td class='num'>122</td><td class='num g'>+17 <span class='u'>/h</span></td></tr><tr><td>car share</td><td class='num'>69.3</td><td class='num'>69.2</td><td class='num g'>−0.2 <span class='u'>%</span></td></tr><tr><td>walked locally</td><td class='num'>0.27</td><td class='num'>0.28</td><td class='num g'>+0.01 <span class='u'>share</span></td></tr><tr><td>PM2.5</td><td class='num'>23.29</td><td class='num'>23.26</td><td class='num g'>−0.03 <span class='u'>µg/m³</span></td></tr></tbody></table></div>
+  <details><summary>Why, sources and flags</summary><p>Public Wi-Fi does bring people into parks and plazas, but many come to work alone, and the social mix is narrower than
+among other visitors <a class='cite' href='#src-hampton' title='Hampton, Livio &amp; Sessions Goulet 2010, The Social Life of Wireless Urban Spaces, Journal of Communication 60(4):701–722 (Wi-Fi in 7 parks and plazas; over half the users were working; a narrower social mix than other visitors)'>[1]</a>. That supports a small positive weight, not a large one. The size of the weight (0.05) is
+still a design value <b>[estimate]</b>. It sits below a café (0.45) and seating (0.40), so the station can never beat real seats.
+The effect is small because the street is still loud: public space quality is capped by the noise factor.</p></details>
+  <div class="fb" data-item="I1">
+    <div class="choice">
+      <label><input type="radio" name="d-I1" value="agree"> agree</label>
+      <label><input type="radio" name="d-I1" value="change"> change</label>
+      <label><input type="radio" name="d-I1" value="drop"> drop</label>
+      <label><input type="radio" name="d-I1" value="later"> later</label>
+    </div>
+    <textarea placeholder="Comment for the next session (optional)"></textarea>
+  </div>
+</article>
+<article class="item" id="I2">
+  <header><span class="iid">I2</span><h3>Parcel station + loading bay</h3><div class="chips"><span class='chip sim'>Sim</span><span class='chip game'>Game / mini-game</span><span class='chip fb'>Feedback</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><table class='mt'><tbody><tr><td class='old'>parcel_station</td><td><span class='k connect'>connect</span></td><td>Parcel station with a two-van loading bay</td><td><code>parcel_station</code></td></tr></tbody></table></div>
+    <div><h4>Sim effect</h4><p>Lockers bundle home deliveries, and the bay gives vans a legal place to stop. It cuts second-row stops by
+<b>30 %</b> (see D1 for everything that follows from that), and removes about 4 vans/h of destination traffic.</p>
+<p>On today's street: health +0.92, accidents −4.4, NO₂ −0.94.
+The first draft gave only +0.02.</p>
+<p class="fbk"><b>Feedback:</b> vans pull into the bay instead of the second row; people pick up parcels.</p></div>
+  </div>
+  <div class="tables"><table class='dt'><caption><b>Parcel station on the freed a/f strip</b> <span>against street today</span></caption><thead><tr><th></th><th>before</th><th>after</th><th>change</th></tr></thead><tbody><tr><td>cars</td><td class='num'>5 485</td><td class='num'>5 501</td><td class='num b'>+16 <span class='u'>veh/h</span></td></tr><tr><td>displaced cars</td><td class='num'>1 649</td><td class='num'>1 580</td><td class='num g'>−70 <span class='u'>veh/h</span></td></tr><tr><td>noise</td><td class='num'>78.89</td><td class='num'>78.66</td><td class='num g'>−0.23 <span class='u'>dB</span></td></tr><tr><td>NO₂</td><td class='num'>50.65</td><td class='num'>49.70</td><td class='num g'>−0.94 <span class='u'>µg/m³</span></td></tr><tr><td>health index</td><td class='num'>23.56</td><td class='num'>24.48</td><td class='num g'>+0.92 <span class='u'></span></td></tr><tr><td>public space quality</td><td class='num'>2.33</td><td class='num'>2.36</td><td class='num g'>+0.03 <span class='u'></span></td></tr><tr><td>car share</td><td class='num'>69.3</td><td class='num'>69.4</td><td class='num b'>+0.1 <span class='u'>%</span></td></tr><tr><td>second-row stops (1 = today)</td><td class='num'>1.00</td><td class='num'>0.70</td><td class='num g'>−0.30 <span class='u'>index</span></td></tr><tr><td>bus share</td><td class='num'>25.2</td><td class='num'>25.2</td><td class='num b'>−0.1 <span class='u'>%</span></td></tr><tr><td>accident index</td><td class='num'>97.8</td><td class='num'>93.4</td><td class='num g'>−4.4 <span class='u'></span></td></tr><tr><td>PM2.5</td><td class='num'>23.29</td><td class='num'>23.13</td><td class='num g'>−0.16 <span class='u'>µg/m³</span></td></tr></tbody></table></div>
+  <details><summary>Why, sources and flags</summary><p>The Berlin loading-zone pilot found that deliveries happen in the second row because loading zones are missing or blocked,
+and that about 90 % of businesses depend on them <a class='cite' href='#src-ihk' title='IHK Berlin, BIEK &amp; Fuhrgewerbe-Innung 2023, Pilotprojekt Ladezone Grunewaldstraße (about 90 % of 900 businesses depend on loading zones; missing or blocked zones mean second-row delivery)'>[2]</a>. Lockers bundle stops: one locker route serves about ten times as many
+parcels per km as home delivery <a class='cite' href='#src-itf' title='ITF/OECD, Drop-off collection points / pick-up consolidation (pickup points cut van-km by bundling stops; InPost: about 600 parcels/day on 70 km against 60 by home delivery)'>[3]</a>. Lockers alone do not save van-km in every network <a class='cite' href='#src-gwu' title='GWU / NUS model of Singapore&#x27;s mixed locker and home delivery: distance +30 %, so lockers do not save van-km automatically'>[4]</a>, so this module pairs them with
+a loading bay. The 30 % is the bay plus lockers on this map <b>[estimate]</b>.</p></details>
+  <div class="fb" data-item="I2">
+    <div class="choice">
+      <label><input type="radio" name="d-I2" value="agree"> agree</label>
+      <label><input type="radio" name="d-I2" value="change"> change</label>
+      <label><input type="radio" name="d-I2" value="drop"> drop</label>
+      <label><input type="radio" name="d-I2" value="later"> later</label>
+    </div>
+    <textarea placeholder="Comment for the next session (optional)"></textarea>
+  </div>
+</article><p class="note">Freeing the a/f strip on its own still changes nothing (the a/f spaces are not in
+<code>parking_spaces_map</code>, an open item from the start-state plan). These two options are the
+first things that make the freed strip count.</p></section><section id='second'><h2>Second-row delivery (SP 4 + SP 6)</h2>
+<article class="item" id="D1">
+  <header><span class="iid">D1</span><h3>Second-row delivery: one index, seven effects (rework)</h3><div class="chips"><span class='chip sim'>Sim</span><span class='chip game'>Game / mini-game</span><span class='chip fb'>Feedback</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><p>No new options. It is driven by the parcel station + loading bay (SP 4, I2) and the mobility hub's micro-hub floor
+(SP 6, I7). One new node: <code>second_row_blocking</code>.</p><div class="chain">
+<div class="cb in"><b>lowers it</b>parcel station + bay −30 %<br>micro-hub floor −45 %<br>hub car park: more kerb gaps</div>
+<div class="arrow">→</div>
+<div class="cb core"><b>second_row_blocking</b>1.0 = today<br>× kerb pressure (parking occupancy ÷ 0.95)</div>
+<div class="arrow">→</div>
+<div class="cb out"><b>effects</b>bike lane blocked · bus lane blocked · accidents · noise · NO₂ / PM2.5 · car flow (downside)</div>
+</div></div>
+    <div><h4>Sim effect</h4><p>The first draft only counted vans that disappear (−4 and −12 vans/h): about 1 % of the cars, so almost nothing moved.
+What actually hurts is <b>where the remaining vans stand</b>: in the bike lane, the bus lane, and the crossings.</p>
+<table class="mt"><thead><tr><th>check</th><th>first draft (health)</th><th>rework (health)</th></tr></thead><tbody><tr><td>Parcel station, street today</td><td class='num'>+0.02</td><td class='num g'>+0.92</td></tr><tr><td>Mobility hub floor, street today</td><td class='num'>−0.23</td><td class='num g'>+1.34</td></tr><tr><td>Parcel station + micro-hub, street today</td><td class='num'>≈ 0</td><td class='num g'>+1.82</td></tr><tr><td>Parcel station + micro-hub, painted bike lane</td><td class='num'>≈ 0</td><td class='num g'>+2.82</td></tr><tr><td>Parcel station + micro-hub, working street</td><td class='num'>≈ 0</td><td class='num g'>+2.30</td></tr></tbody></table>
+<p class="small">Today's street is unchanged: every effect is 0 at index 1.0 with the kerb full, or needs a lane the player builds.</p></div>
+  </div>
+  <div class="tables"><table class="mt"><thead><tr><th>effect</th><th>formula</th><th>what it does</th><th>why</th></tr></thead><tbody><tr><td><b>Bikes</b></td><td><code>mob_attract_bikes − 5 · index · (E-W bike lane) · (1 − protection/4)</code></td><td>Vans in a painted bike lane: bike share 22.6 % → 17.2 %. Logistics bring it back to 19.4 %; physical protection removes the effect.</td><td class='small'>Vans standing in the bike lane force cyclists into the car lane. Missing checks on illegal parking in bike lanes are among the worst-rated items in the ADFC test <a class='cite' href='#src-adfc' title='ADFC Fahrradklima-Test 2024, results (lack of checks on illegal parking in bike lanes is among the worst-rated items, grade 4.7)'>[5]</a>. Weight set like the dooring term (−5.5) <b>[estimate]</b>.</td></tr><tr><td><b>Bus</b></td><td><code>mob_attract_bus − 6 · index · (E-W bus lane)</code></td><td>Bus lane with logistics: bus attractiveness +4.0.</td><td class='small'>The BVG records about 1,600 blocked bus lanes a month and counts them among its main causes of delay <a class='cite' href='#src-bvg' title='BVG 2026, bus lane campaign (about 1,600 blocked bus lanes recorded per month); Tagesspiegel: parked vehicles in bus lanes are one of the main causes of BVG delays'>[6]</a>. A bus lane is worth +10; vans take up to about 60 % of that <b>[estimate]</b>.</td></tr><tr><td><b>Accidents</b></td><td><code>× (1 + 0.15 · (index − 1))</code></td><td>Full logistics: accident index −9.7.</td><td class='small'>18 % of crashes injuring pedestrians or cyclists involve parked vehicles (5 % in police statistics); for pedestrians it is the blocked sight line <a class='cite' href='#src-udv' title='UDV 2020, Unfallrisiko Parken für schwächere Verkehrsteilnehmer, Forschungsbericht 66 (18 % of crashes injuring pedestrians or cyclists involve parked vehicles, against 5 % in police statistics; for pedestrians the problem is blocked sight lines, whether the parking is legal or not)'>[7]</a>. +15 % at today's level <b>[estimate]</b>.</td></tr><tr><td><b>Noise</b></td><td><code>+ 0.8 · (index − 1) dB</code></td><td>Full logistics: noise −0.48 dB.</td><td class='small'>Honking, braking and pulling out round a blockage. Less double parking means fewer stops <a class='cite' href='#src-klad' title='Kladeftiras &amp; Antoniou 2013, Simulation-Based Assessment of Double-Parking Impacts on Traffic and Environmental Conditions, TRR 2390:121–130, doi:10.3141/2390-13 (Athens: less double parking improves every traffic indicator and cuts CO₂, CO and HC)'>[8]</a>; the dB value is not sourced <b>[estimate]</b>. The honking sound in VR follows the same index.</td></tr><tr><td><b>NO₂ / PM2.5</b></td><td><code>+8 % / +5 % of the traffic part per index point</code></td><td>Full logistics: NO₂ −1.85, PM2.5 −0.27.</td><td class='small'>Cutting double parking improves every traffic indicator and cuts CO₂, CO and HC <a class='cite' href='#src-klad' title='Kladeftiras &amp; Antoniou 2013, Simulation-Based Assessment of Double-Parking Impacts on Traffic and Environmental Conditions, TRR 2390:121–130, doi:10.3141/2390-13 (Athens: less double parking improves every traffic indicator and cuts CO₂, CO and HC)'>[8]</a>: speed +10–15 %, delay and stopped time −15–20 % <a class='cite' href='#src-uttri' title='UTTRI 2017, Impacts of Illegal On-Street Parking on Toronto&#x27;s CBD Congestion (summarises the Athens study as +10–15 % speed and −15–20 % delay)'>[9]</a>. 8 % / 5 % sits inside that range <b>[estimate]</b>.</td></tr><tr><td><b>Car flow (downside)</b></td><td><code>car_attractivity_general + 3 · (1 − index)</code>; lane capacity in <code>displaced_cars</code> × (1 + 0.10 · (1 − index))</td><td>Full logistics: cars +67/h, displaced cars −121/h.</td><td class='small'>A cleared lane carries more cars: +10–15 % speed in the Athens case <a class='cite' href='#src-klad' title='Kladeftiras &amp; Antoniou 2013, Simulation-Based Assessment of Double-Parking Impacts on Traffic and Environmental Conditions, TRR 2390:121–130, doi:10.3141/2390-13 (Athens: less double parking improves every traffic indicator and cuts CO₂, CO and HC)'>[8]</a><a class='cite' href='#src-uttri' title='UTTRI 2017, Impacts of Illegal On-Street Parking on Toronto&#x27;s CBD Congestion (summarises the Athens study as +10–15 % speed and −15–20 % delay)'>[9]</a>. Driving gets a little easier; this is the honest downside, so solving deliveries is not a free win.</td></tr><tr><td><b>Kerb pressure</b></td><td><code>index × min(1.5, parking_occupancy / 0.95)</code></td><td>Turning lane 1/8 into a bike lane raises occupancy to 1.20, and vans then stop in the new lane (index 1.27).</td><td class='small'>No kerb gap means vans stop in the lane, exactly what the Berlin loading-zone pilot found <a class='cite' href='#src-ihk' title='IHK Berlin, BIEK &amp; Fuhrgewerbe-Innung 2023, Pilotprojekt Ladezone Grunewaldstraße (about 90 % of 900 businesses depend on loading zones; missing or blocked zones mean second-row delivery)'>[2]</a>. This links the delivery problem to every kerb decision the player makes.</td></tr></tbody></table>
+<div class="tables2"><table class='dt'><caption><b>what vans in a painted bike lane cost</b> <span>against a street that already works (bike + bus lane, 1 car lane)</span></caption><thead><tr><th></th><th>before</th><th>after</th><th>change</th></tr></thead><tbody><tr><td>cars</td><td class='num'>4 158</td><td class='num'>4 440</td><td class='num b'>+282 <span class='u'>veh/h</span></td></tr><tr><td>displaced cars</td><td class='num'>558</td><td class='num'>867</td><td class='num b'>+309 <span class='u'>veh/h</span></td></tr><tr><td>noise</td><td class='num'>77.69</td><td class='num'>78.19</td><td class='num b'>+0.50 <span class='u'>dB</span></td></tr><tr><td>NO₂</td><td class='num'>39.85</td><td class='num'>42.92</td><td class='num b'>+3.07 <span class='u'>µg/m³</span></td></tr><tr><td>health index</td><td class='num'>37.30</td><td class='num'>33.45</td><td class='num b'>−3.86 <span class='u'></span></td></tr><tr><td>public space quality</td><td class='num'>2.48</td><td class='num'>2.42</td><td class='num b'>−0.07 <span class='u'></span></td></tr><tr><td>car share</td><td class='num'>52.4</td><td class='num'>56.3</td><td class='num b'>+3.9 <span class='u'>%</span></td></tr><tr><td>bike attractiveness</td><td class='num'>20.0</td><td class='num'>14.0</td><td class='num b'>−6.0 <span class='u'></span></td></tr><tr><td>bike share</td><td class='num'>22.6</td><td class='num'>17.2</td><td class='num b'>−5.4 <span class='u'>%</span></td></tr><tr><td>bus share</td><td class='num'>23.8</td><td class='num'>25.3</td><td class='num g'>+1.5 <span class='u'>%</span></td></tr><tr><td>accident index</td><td class='num'>97.8</td><td class='num'>100.0</td><td class='num b'>+2.2 <span class='u'></span></td></tr><tr><td>PM2.5</td><td class='num'>20.17</td><td class='num'>20.97</td><td class='num b'>+0.80 <span class='u'>µg/m³</span></td></tr></tbody></table>
+<table class='dt'><caption><b>then adding parcel station + micro-hub</b> <span>against a street that already works (bike + bus lane, 1 car lane)</span></caption><thead><tr><th></th><th>before</th><th>after</th><th>change</th></tr></thead><tbody><tr><td>cars</td><td class='num'>4 440</td><td class='num'>4 487</td><td class='num b'>+47 <span class='u'>veh/h</span></td></tr><tr><td>displaced cars</td><td class='num'>867</td><td class='num'>674</td><td class='num g'>−192 <span class='u'>veh/h</span></td></tr><tr><td>noise</td><td class='num'>78.19</td><td class='num'>77.55</td><td class='num g'>−0.64 <span class='u'>dB</span></td></tr><tr><td>NO₂</td><td class='num'>42.92</td><td class='num'>40.81</td><td class='num g'>−2.10 <span class='u'>µg/m³</span></td></tr><tr><td>health index</td><td class='num'>33.45</td><td class='num'>36.26</td><td class='num g'>+2.82 <span class='u'></span></td></tr><tr><td>public space quality</td><td class='num'>2.42</td><td class='num'>2.50</td><td class='num g'>+0.08 <span class='u'></span></td></tr><tr><td>parking spaces</td><td class='num'>142</td><td class='num'>167</td><td class='num n'>+25 <span class='u'></span></td></tr><tr><td>parking occupancy</td><td class='num'>1.20</td><td class='num'>1.02</td><td class='num n'>−0.18 <span class='u'></span></td></tr><tr><td>car share</td><td class='num'>56.3</td><td class='num'>56.8</td><td class='num b'>+0.5 <span class='u'>%</span></td></tr><tr><td>second-row stops (1 = today)</td><td class='num'>1.27</td><td class='num'>0.41</td><td class='num g'>−0.85 <span class='u'>index</span></td></tr><tr><td>bike attractiveness</td><td class='num'>14.0</td><td class='num'>18.0</td><td class='num g'>+4.0 <span class='u'></span></td></tr><tr><td>bike share</td><td class='num'>17.2</td><td class='num'>19.4</td><td class='num g'>+2.2 <span class='u'>%</span></td></tr><tr><td>bus share</td><td class='num'>25.3</td><td class='num'>22.6</td><td class='num b'>−2.7 <span class='u'>%</span></td></tr><tr><td>accident index</td><td class='num'>100.0</td><td class='num'>89.2</td><td class='num g'>−10.8 <span class='u'></span></td></tr><tr><td>PM2.5</td><td class='num'>20.97</td><td class='num'>20.64</td><td class='num g'>−0.34 <span class='u'>µg/m³</span></td></tr></tbody></table>
+<table class='dt'><caption><b>Logistics on the working street</b> <span>against a street that already works (bike + bus lane, 1 car lane)</span></caption><thead><tr><th></th><th>before</th><th>after</th><th>change</th></tr></thead><tbody><tr><td>cars</td><td class='num'>2 571</td><td class='num'>2 584</td><td class='num b'>+13 <span class='u'>veh/h</span></td></tr><tr><td>displaced cars</td><td class='num'>616</td><td class='num'>517</td><td class='num g'>−99 <span class='u'>veh/h</span></td></tr><tr><td>noise</td><td class='num'>75.82</td><td class='num'>75.15</td><td class='num g'>−0.66 <span class='u'>dB</span></td></tr><tr><td>NO₂</td><td class='num'>27.38</td><td class='num'>26.05</td><td class='num g'>−1.33 <span class='u'>µg/m³</span></td></tr><tr><td>health index</td><td class='num'>45.84</td><td class='num'>48.14</td><td class='num g'>+2.30 <span class='u'></span></td></tr><tr><td>public space quality</td><td class='num'>2.75</td><td class='num'>2.84</td><td class='num g'>+0.10 <span class='u'></span></td></tr><tr><td>parking spaces</td><td class='num'>142</td><td class='num'>167</td><td class='num n'>+25 <span class='u'></span></td></tr><tr><td>parking occupancy</td><td class='num'>1.20</td><td class='num'>1.02</td><td class='num n'>−0.18 <span class='u'></span></td></tr><tr><td>car share</td><td class='num'>32.5</td><td class='num'>32.9</td><td class='num b'>+0.3 <span class='u'>%</span></td></tr><tr><td>second-row stops (1 = today)</td><td class='num'>1.27</td><td class='num'>0.41</td><td class='num g'>−0.85 <span class='u'>index</span></td></tr><tr><td>bike attractiveness</td><td class='num'>14.0</td><td class='num'>18.0</td><td class='num g'>+4.0 <span class='u'></span></td></tr><tr><td>bus attractiveness</td><td class='num'>42.4</td><td class='num'>47.5</td><td class='num g'>+5.1 <span class='u'></span></td></tr><tr><td>bike share</td><td class='num'>16.6</td><td class='num'>18.2</td><td class='num g'>+1.7 <span class='u'>%</span></td></tr><tr><td>bus share</td><td class='num'>49.7</td><td class='num'>47.7</td><td class='num b'>−2.0 <span class='u'>%</span></td></tr><tr><td>accident index</td><td class='num'>100.0</td><td class='num'>89.2</td><td class='num g'>−10.8 <span class='u'></span></td></tr><tr><td>PM2.5</td><td class='num'>16.52</td><td class='num'>16.29</td><td class='num g'>−0.23 <span class='u'>µg/m³</span></td></tr></tbody></table>
+<table class='dt'><caption><b>Parcel station + loading bay and micro-hub, street today</b> <span>against a street that already works (bike + bus lane, 1 car lane)</span></caption><thead><tr><th></th><th>before</th><th>after</th><th>change</th></tr></thead><tbody><tr><td>cars</td><td class='num'>5 485</td><td class='num'>5 552</td><td class='num b'>+67 <span class='u'>veh/h</span></td></tr><tr><td>displaced cars</td><td class='num'>1 649</td><td class='num'>1 528</td><td class='num g'>−121 <span class='u'>veh/h</span></td></tr><tr><td>noise</td><td class='num'>78.89</td><td class='num'>78.41</td><td class='num g'>−0.48 <span class='u'>dB</span></td></tr><tr><td>NO₂</td><td class='num'>50.65</td><td class='num'>48.80</td><td class='num g'>−1.85 <span class='u'>µg/m³</span></td></tr><tr><td>health index</td><td class='num'>23.56</td><td class='num'>25.38</td><td class='num g'>+1.82 <span class='u'></span></td></tr><tr><td>public space quality</td><td class='num'>2.33</td><td class='num'>2.39</td><td class='num g'>+0.06 <span class='u'></span></td></tr><tr><td>parking spaces</td><td class='num'>180</td><td class='num'>205</td><td class='num n'>+25 <span class='u'></span></td></tr><tr><td>parking occupancy</td><td class='num'>0.95</td><td class='num'>0.83</td><td class='num n'>−0.12 <span class='u'></span></td></tr><tr><td>car share</td><td class='num'>69.3</td><td class='num'>70.2</td><td class='num b'>+0.9 <span class='u'>%</span></td></tr><tr><td>second-row stops (1 = today)</td><td class='num'>1.00</td><td class='num'>0.34</td><td class='num g'>−0.66 <span class='u'>index</span></td></tr><tr><td>bike share</td><td class='num'>4.3</td><td class='num'>4.1</td><td class='num b'>−0.2 <span class='u'>%</span></td></tr><tr><td>bus share</td><td class='num'>25.2</td><td class='num'>24.5</td><td class='num b'>−0.7 <span class='u'>%</span></td></tr><tr><td>accident index</td><td class='num'>97.8</td><td class='num'>88.1</td><td class='num g'>−9.7 <span class='u'></span></td></tr><tr><td>PM2.5</td><td class='num'>23.29</td><td class='num'>23.02</td><td class='num g'>−0.27 <span class='u'>µg/m³</span></td></tr></tbody></table></div>
+<p class="fbk"><b>Feedback:</b> the number of vans standing in the second row follows the index (about 4 today); cyclists swerve round
+a van in a painted bike lane; honking gets quieter as the index falls. <b>Mini-game</b> (one-time challenge): the honking van drives into
+the micro-hub and two or three e-cargo bikes come out; the index drops visibly.</p></div>
+  <details><summary>Why, sources and flags</summary><p>Sources are cited per row above. The <b>direction</b> of every effect is sourced; the <b>sizes</b> are estimates, set so that the
+order matches the sources: bike and bus effects are the
+largest, because those are what players build; environmental effects are second. Open: should the north-south bike lane also take the
+penalty? (It already has dooring.) Should a protected bike lane push the vans into the car lane instead (a small car-flow cost)?</p></details>
+  <div class="fb" data-item="D1">
+    <div class="choice">
+      <label><input type="radio" name="d-D1" value="agree"> agree</label>
+      <label><input type="radio" name="d-D1" value="change"> change</label>
+      <label><input type="radio" name="d-D1" value="drop"> drop</label>
+      <label><input type="radio" name="d-D1" value="later"> later</label>
+    </div>
+    <textarea placeholder="Are the weights the right size? Should the N-S street take the bike penalty too?"></textarea>
+  </div>
+</article></section><section id='sp5'><h2>SP 5 · observation deck: roofs</h2>
+<article class="item" id="I3">
+  <header><span class="iid">I3</span><h3>Two roof sets with six options each</h3><div class="chips"><span class='chip sim'>Sim</span><span class='chip game'>Game / mini-game</span><span class='chip fb'>Feedback</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><p>This combines both points from the meeting. There are <b>two roof locations</b> to choose for (Max: players must
+prioritise), and each choice is copied onto its <b>set of roofs</b> (theatre, not film): <b>set A = 3 roofs</b> on one side,
+<b>set B = 2 roofs</b> on the other. Choosing different options per set gives the 50-50 mix.</p>
+<table class="mt"><thead><tr><th>code</th><th>option</th><th>was (red)</th><th>upside</th><th>downside</th>
+<th>residents</th><th>°C on a 45 °C day</th><th>rain held</th><th>health</th></tr></thead><tbody><tr><td><b>0</b></td><td>normal roof</td><td class='old'>start</td><td>nothing</td><td>nothing</td><td class='num'>+0</td><td class='num'>+0.00</td><td class='num'>+0.0</td><td class='num'>+0.00</td></tr><tr><td><b>1</b></td><td>solar on old roof</td><td class='old'>solar_panels</td><td>energy (effect open, see I4)</td><td>no homes, no green</td><td class='num'>+0</td><td class='num'>+0.00</td><td class='num'>+0.0</td><td class='num'>+0.00</td></tr><tr><td><b>2</b></td><td>extension</td><td class='old'>roof_ extension</td><td>+9 residents per roof</td><td>more trips, no green</td><td class='num'>+45</td><td class='num'>+0.00</td><td class='num'>+0.0</td><td class='num'>−0.02</td></tr><tr><td><b>3</b></td><td>extension + green roof</td><td class='old'>green_roof</td><td>+9 residents, −0.03 °C and rain retention per roof</td><td>more trips; costs more (structural load)</td><td class='num'>+45</td><td class='num'>−0.15</td><td class='num'>+9.0</td><td class='num'>−0.02</td></tr><tr><td><b>4</b></td><td>extension + solar</td><td class='old'>(new option)</td><td>+9 residents + energy</td><td>more trips</td><td class='num'>+45</td><td class='num'>+0.00</td><td class='num'>+0.0</td><td class='num'>−0.02</td></tr><tr><td><b>5</b></td><td>rooftop garden</td><td class='old'>roof_top_terasse</td><td>visible lush green, −0.05 °C per roof, most rain retention</td><td>no homes; replaces the old roof volume (soil load)</td><td class='num'>+0</td><td class='num'>−0.25</td><td class='num'>+18.1</td><td class='num'>+1.41</td></tr></tbody></table>
+<p class="small">Each row shows both sets with the same option (5 roofs), against today. Green cannot go on the old flat roof
+(meeting decision), so the old <code>green_roof</code> option becomes “extension + green roof”. <code>roof_top_terasse</code> becomes
+the rooftop garden: lush, visible from the street, and used by the building like a community garden
+(Klunkerkranich; CaixaForum Madrid).</p></div>
+    <div><h4>Sim effect</h4><p>Two switches, <code>roof_a</code> and <code>roof_b</code> (code 0–5, the option sets it with <code>set</code>), and four counters:
+<code>roofs_extended</code>, <code>roofs_green</code>, <code>roofs_garden</code>, <code>roofs_solar</code>.</p>
+<ul>
+<li><b>Residents</b>: 9 per extended roof go to <code>new_residents</code>, then to trip demand (see I9).
+The game shows them as more NPCs on more crowded pavements.</li>
+<li><b>Cooling</b>: edges into <code>temperature</code>, −0.03 °C per green roof and −0.05 °C per garden, added to its base
+like the water features and the facade.</li>
+<li><b>Visible green</b>: gardens only, <code>+0.06·min(1, roofs_garden/5)</code> in <code>visual_greenery_index</code>.
+A flat green roof is not visible from the street.</li>
+<li><b>Heavy rain</b>: a new output <code>rain_retention</code> (see I13).</li>
+<li><b>Solar</b>: counted in <code>roofs_solar</code>; no link until I4 is decided.</li>
+</ul>
+<p class="fbk"><b>Feedback:</b> the final view from the apartment shows the roofs before and after.</p></div>
+  </div>
+  <div class="tables"><table class='dt'><caption><b>Set A extension + green, set B rooftop garden</b> <span>against street today</span></caption><thead><tr><th></th><th>before</th><th>after</th><th>change</th></tr></thead><tbody><tr><td>cars</td><td class='num'>5 485</td><td class='num'>5 489</td><td class='num b'>+4 <span class='u'>veh/h</span></td></tr><tr><td>displaced cars</td><td class='num'>1 649</td><td class='num'>1 653</td><td class='num b'>+4 <span class='u'>veh/h</span></td></tr><tr><td>trip demand</td><td class='num'>9 586</td><td class='num'>9 593</td><td class='num b'>+6 <span class='u'>people/h</span></td></tr><tr><td>NO₂</td><td class='num'>50.65</td><td class='num'>50.68</td><td class='num b'>+0.03 <span class='u'>µg/m³</span></td></tr><tr><td>temperature</td><td class='num'>19.00</td><td class='num'>18.81</td><td class='num g'>−0.19 <span class='u'>°C</span></td></tr><tr><td>health index</td><td class='num'>23.56</td><td class='num'>24.19</td><td class='num g'>+0.63 <span class='u'></span></td></tr><tr><td>public space quality</td><td class='num'>2.33</td><td class='num'>3.63</td><td class='num g'>+1.30 <span class='u'></span></td></tr><tr><td>pedestrians</td><td class='num'>105</td><td class='num'>111</td><td class='num g'>+6 <span class='u'>/h</span></td></tr><tr><td>visual greenery</td><td class='num'>0.0</td><td class='num'>5.4</td><td class='num g'>+5.4 <span class='u'></span></td></tr><tr><td>new residents</td><td class='num'>0</td><td class='num'>27</td><td class='num n'>+27 <span class='u'></span></td></tr><tr><td>new trips</td><td class='num'>0</td><td class='num'>9</td><td class='num n'>+9 <span class='u'>people/h</span></td></tr><tr><td>rain held back</td><td class='num'>0.0</td><td class='num'>12.7</td><td class='num g'>+12.7 <span class='u'>%</span></td></tr><tr><td>PM2.5</td><td class='num'>23.29</td><td class='num'>23.30</td><td class='num b'>+0.01 <span class='u'>µg/m³</span></td></tr></tbody></table></div>
+  <details><summary>Why, sources and flags</summary><p><b>Residents per extended roof</b>: a Torstraße block building is about 20 × 14 m. Adding 1–1.5 floors gives about 330 m² of living
+space; Mitte averages 36 m² per resident <a class='cite' href='#src-wohn' title='Abgeordnetenhaus Berlin, Drucksache 19/23548 (living space per resident by district, 2024: Mitte 36.0 m²)'>[10]</a>, so about 9 people. Five roofs add 45 people, which barely moves traffic.
+That is realistic: Berlin's roof-extension potential is real but adds homes a little at a time <a class='cite' href='#src-dstudie' title='TU Darmstadt &amp; Pestel-Institut 2019, Deutschland-Studie: housing potential from roof extensions (summary)'>[11]</a>.</p>
+<p><b>Cooling</b>: green roofs cool the street by about 0.10–0.30 °C in street-canyon simulations <a class='cite' href='#src-grcool' title='Buildings 12(12):2159 (2022), green roofs in street canyons (Hangzhou, ENVI-met): pedestrian-level cooling of about 0.10–0.30 °C'>[12]</a>, and the effect fades with
+building height <a class='cite' href='#src-grheat' title='Frontiers in Environmental Science 2022, Evaluating the Cooling Performance of Green Roofs under Extreme Heat (the effect weakens with building height; negligible above about 40–60 m)'>[13]</a>. For five roofs on 5–6 storey buildings, −0.15 °C (green roof) and −0.25 °C (garden) sit inside that range.
+For comparison, the one green facade is −0.15 °C.</p>
+<p><b>Balance</b>: no option wins on every metric. Homes always bring trips; the garden brings no homes; solar brings no green.
+The price tag / “Copenhagen credits” question is paused and not modelled.</p></details>
+  <div class="fb" data-item="I3">
+    <div class="choice">
+      <label><input type="radio" name="d-I3" value="agree"> agree</label>
+      <label><input type="radio" name="d-I3" value="change"> change</label>
+      <label><input type="radio" name="d-I3" value="drop"> drop</label>
+      <label><input type="radio" name="d-I3" value="later"> later</label>
+    </div>
+    <textarea placeholder="Comment for the next session (optional)"></textarea>
+  </div>
+</article>
+<article class="item" id="I4">
+  <header><span class="iid">I4</span><h3>Solar effect: open (Max)</h3><div class="chips"><span class='chip sim'>Sim</span><span class='chip fb'>Feedback</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><p>Solar on the old roof (1) and extension + solar (4).</p></div>
+    <div><h4>Sim effect</h4><p>Three ways to connect it, with a recommendation:</p>
+<ol>
+<li><b>Recommended: a feedback counter only.</b> A display node <code>local_solar_kwh_day</code> = roofs_solar × about 22 kWp per roof
+(about 110 m² of usable roof at about 0.2 kWp/m²) × 900 kWh/kWp per year <a class='cite' href='#src-solar' title='Umweltatlas Berlin, Solaranlagen: method (planning yield 900 kWh per kW per year)'>[14]</a> ÷ 365, which is about 54 kWh per day per roof. All five roofs
+make about 270 kWh a day, enough for about 1,500 km of electric driving: a good number to show players. It is honest and needs no invented link.</li>
+<li><b>Powers the charging station</b>: Wi-Fi/charging on SP 4 counts as “solar-powered” only when roofs_solar ≥ 1. This is a game link, not a sim link.</li>
+<li><b>More electric cars</b>: the meeting found this far-fetched. Not recommended.</li>
+</ol></div>
+  </div>
+  
+  
+  <div class="fb" data-item="I4">
+    <div class="choice">
+      <label><input type="radio" name="d-I4" value="agree"> agree</label>
+      <label><input type="radio" name="d-I4" value="change"> change</label>
+      <label><input type="radio" name="d-I4" value="drop"> drop</label>
+      <label><input type="radio" name="d-I4" value="later"> later</label>
+    </div>
+    <textarea placeholder="Max: which of 1–3, and a yield value if 1"></textarea>
+  </div>
+</article>
+<article class="item" id="I5">
+  <header><span class="iid">I5</span><h3>Rooftop garden versus flat green roof: sources (Max)</h3><div class="chips"><span class='chip sim'>Sim</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><p>Options 3 and 5.</p></div>
+    <div><h4>Sim effect</h4><p>The values make the garden worth about 1.7× a green roof for cooling (−0.05 against −0.03 °C per roof) and 2× for rain
+(14 against 7 m³ held per roof). A garden has deep substrate (intensive) and a green roof thin substrate (extensive).</p>
+<p>The sources support this: intensive roofs hold almost all of the annual rain, extensive ones 60–90 % <a class='cite' href='#src-baunetz' title='Baunetz Wissen, Regenrückhaltung durch Gründächer (annual retention: extensive 60–90 %, intensive almost 99 %; FLL runoff coefficient 0.3 for a 10–15 cm build-up)'>[15]</a>; retention roofs beat
+simple extensive ones <a class='cite' href='#src-uba' title='Umweltbundesamt 2026, Schwammstadt: tender recommendation for green roofs (retention roofs hold far more than simple extensive ones)'>[16]</a>.</p></div>
+  </div>
+  
+  <details><summary>Why, sources and flags</summary><p>Per event: about 25 l/m² for an 8–10 cm extensive build-up <a class='cite' href='#src-psu' title='Penn State Extension, Green Roofs: 3–4 in (8–10 cm) of growing medium holds about 25 mm of rain per event'>[17]</a> (FLL runoff coefficient 0.3 for 10–15 cm <a class='cite' href='#src-baunetz' title='Baunetz Wissen, Regenrückhaltung durch Gründächer (annual retention: extensive 60–90 %, intensive almost 99 %; FLL runoff coefficient 0.3 for a 10–15 cm build-up)'>[15]</a>) and
+about 50 l/m² for an intensive garden <b>[estimate: the FLL guideline itself is paywalled]</b>, on about 280 m² of roof. Max may still
+replace these; the structure stays the same.</p></details>
+  <div class="fb" data-item="I5">
+    <div class="choice">
+      <label><input type="radio" name="d-I5" value="agree"> agree</label>
+      <label><input type="radio" name="d-I5" value="change"> change</label>
+      <label><input type="radio" name="d-I5" value="drop"> drop</label>
+      <label><input type="radio" name="d-I5" value="later"> later</label>
+    </div>
+    <textarea placeholder="Max: sources and values per roof"></textarea>
+  </div>
+</article></section><section id='sp6'><h2>SP 6 · new building A: stack and high-rise</h2>
+<article class="item" id="I6">
+  <header><span class="iid">I6</span><h3>Stacking building: 5 floors, 7 options + empty</h3><div class="chips"><span class='chip sim'>Sim</span><span class='chip game'>Game / mini-game</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><table class='mt'><tbody><tr><td class='old'>school</td><td><span class='k rename'>rename</span></td><td>kindergarten</td><td><code>school</code></td></tr><tr><td class='old'>sport_facility</td><td><span class='k connect'>connect</span></td><td>sport hall</td><td><code>sport_facility</code></td></tr><tr><td class='old'>co_work</td><td><span class='k connect'>connect</span></td><td>co-working</td><td><code>local_work (new)</code></td></tr><tr><td class='old'>makers_space</td><td><span class='k connect'>connect</span></td><td>makers space</td><td><code>local_work (new)</code></td></tr><tr><td class='old'>retail, retail_lower</td><td><span class='k merge'>merge</span></td><td>retail</td><td><code>local_services</code></td></tr><tr><td class='old'>supermarket</td><td><span class='k connect'>connect</span></td><td>supermarket</td><td><code>supermarket</code></td></tr><tr><td class='old'>mobility hub, car_park_upper, car_park_lower</td><td><span class='k merge'>merge</span></td><td>mobility hub (car-park layer + micro-hub)</td><td><code>mobility_hub (new)</code></td></tr><tr><td class='old'>office</td><td><span class='k move'>move</span></td><td>into the high-rise (I8)</td><td><code>high_rise</code></td></tr><tr><td class='old'>spa, data_center</td><td><span class='k cut'>cut</span></td><td>removed (meeting decision)</td><td><code>—</code></td></tr><tr><td class='old'>park</td><td><span class='k move'>move</span></td><td>to the SP 9 playground (I12)</td><td><code>park</code></td></tr></tbody></table><p class='small'>Five floor slots up to the 20 m line, each built on the one below (each element <code>requires</code> the slot under it), Tetris-style.</p></div>
+    <div><h4>Sim effect</h4><p>Floors use the normal +1 per placement. <code>new_typologies</code> now reads <code>min(1, ·)</code> per purpose, so a second
+kindergarten adds nothing (diversity, not quantity, as the node's own note says). Co-working joins as a 7th purpose, with the sum still
+capped at 6.</p>
+<p>One new purpose (kindergarten, sport or co-working): trip demand −59/h, cars
+−33/h, pedestrians +32/h, health +0.33.</p>
+<p><b>No effect:</b> supermarket and retail, because both already exist in the neighbourhood (start 1). Either keep them as
+look-only floors, or decide that they do not exist today.</p></div>
+  </div>
+  <div class="tables"><table class='dt'><caption><b>Stack: 5 public floors (kita, sport, co-work, hub, makers)</b> <span>against street today</span></caption><thead><tr><th></th><th>before</th><th>after</th><th>change</th></tr></thead><tbody><tr><td>cars</td><td class='num'>5 485</td><td class='num'>5 475</td><td class='num g'>−10 <span class='u'>veh/h</span></td></tr><tr><td>displaced cars</td><td class='num'>1 649</td><td class='num'>1 503</td><td class='num g'>−146 <span class='u'>veh/h</span></td></tr><tr><td>trip demand</td><td class='num'>9 586</td><td class='num'>9 461</td><td class='num g'>−125 <span class='u'>people/h</span></td></tr><tr><td>noise</td><td class='num'>78.89</td><td class='num'>78.47</td><td class='num g'>−0.42 <span class='u'>dB</span></td></tr><tr><td>NO₂</td><td class='num'>50.65</td><td class='num'>48.72</td><td class='num g'>−1.92 <span class='u'>µg/m³</span></td></tr><tr><td>health index</td><td class='num'>23.56</td><td class='num'>25.76</td><td class='num g'>+2.20 <span class='u'></span></td></tr><tr><td>public space quality</td><td class='num'>2.33</td><td class='num'>2.38</td><td class='num g'>+0.05 <span class='u'></span></td></tr><tr><td>pedestrians</td><td class='num'>105</td><td class='num'>203</td><td class='num g'>+98 <span class='u'>/h</span></td></tr><tr><td>parking spaces</td><td class='num'>180</td><td class='num'>205</td><td class='num n'>+25 <span class='u'></span></td></tr><tr><td>parking occupancy</td><td class='num'>0.95</td><td class='num'>0.83</td><td class='num n'>−0.12 <span class='u'></span></td></tr><tr><td>car share</td><td class='num'>69.3</td><td class='num'>69.6</td><td class='num b'>+0.3 <span class='u'>%</span></td></tr><tr><td>walked locally</td><td class='num'>0.27</td><td class='num'>0.40</td><td class='num g'>+0.12 <span class='u'>share</span></td></tr><tr><td>second-row stops (1 = today)</td><td class='num'>1.00</td><td class='num'>0.48</td><td class='num g'>−0.52 <span class='u'>index</span></td></tr><tr><td>bike share</td><td class='num'>4.3</td><td class='num'>4.1</td><td class='num b'>−0.2 <span class='u'>%</span></td></tr><tr><td>bus share</td><td class='num'>25.2</td><td class='num'>24.0</td><td class='num b'>−1.2 <span class='u'>%</span></td></tr><tr><td>accident index</td><td class='num'>97.8</td><td class='num'>90.2</td><td class='num g'>−7.6 <span class='u'></span></td></tr><tr><td>PM2.5</td><td class='num'>23.29</td><td class='num'>22.93</td><td class='num g'>−0.36 <span class='u'>µg/m³</span></td></tr></tbody></table></div>
+  <details><summary>Why, sources and flags</summary><p>The trip-purpose logic is already backed (Cervero & Kockelman 1997; Ewing & Cervero 2010; the 6 % SrV ceiling on
+<code>substitutable_fraction</code>). Nothing new is invented here, only the min(1,·) guard and the 7th purpose.</p></details>
+  <div class="fb" data-item="I6">
+    <div class="choice">
+      <label><input type="radio" name="d-I6" value="agree"> agree</label>
+      <label><input type="radio" name="d-I6" value="change"> change</label>
+      <label><input type="radio" name="d-I6" value="drop"> drop</label>
+      <label><input type="radio" name="d-I6" value="later"> later</label>
+    </div>
+    <textarea placeholder="Supermarket / retail floors: look-only, or start them at 0?"></textarea>
+  </div>
+</article>
+<article class="item" id="I7">
+  <header><span class="iid">I7</span><h3>Mobility hub floor and the second-row delivery mini-game</h3><div class="chips"><span class='chip sim'>Sim</span><span class='chip game'>Game / mini-game</span><span class='chip fb'>Feedback</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><p>The mobility hub merges three red options. Each hub floor is a car-park layer (+25 spaces).
+The first floor also holds the micro-fulfilment hub.</p></div>
+    <div><h4>Sim effect</h4><p><b>Parking</b>: <code>parallel_parking + 25·mobility_hub</code>. The hub lets players remove kerb parking without parking pressure.
+That is its upside and also its downside: cars stay attractive.</p>
+<p>The kerb 1/8 extension alone gives cars −263/h and health +4.85.
+The same extension with a hub gives cars −62/h and health +5.70:
+the hub keeps about 201 cars/h on the street.</p>
+<p><b>Deliveries</b>: the first hub floor holds the micro-hub. It cuts second-row stops by 45 % and removes about 12 vans/h
+(see D1). On its own on today's street it now gives health +1.34; the first draft gave −0.23.</p>
+<p class="fbk"><b>Mini-game (one-time challenge):</b> the honking van in the second row drives into the micro-hub, and two or three
+e-cargo bikes come out.</p></div>
+  </div>
+  <div class="tables"><table class='dt'><caption><b>hub on top of the kerb extension</b> <span>against “Kerb 1/8 turned into the sidewalk extension, no hub”</span></caption><thead><tr><th></th><th>before</th><th>after</th><th>change</th></tr></thead><tbody><tr><td>cars</td><td class='num'>5 222</td><td class='num'>5 423</td><td class='num b'>+201 <span class='u'>veh/h</span></td></tr><tr><td>displaced cars</td><td class='num'>1 509</td><td class='num'>1 492</td><td class='num g'>−18 <span class='u'>veh/h</span></td></tr><tr><td>noise</td><td class='num'>78.89</td><td class='num'>78.52</td><td class='num g'>−0.38 <span class='u'>dB</span></td></tr><tr><td>NO₂</td><td class='num'>49.42</td><td class='num'>48.71</td><td class='num g'>−0.71 <span class='u'>µg/m³</span></td></tr><tr><td>health index</td><td class='num'>28.41</td><td class='num'>29.26</td><td class='num g'>+0.85 <span class='u'></span></td></tr><tr><td>public space quality</td><td class='num'>9.78</td><td class='num'>9.98</td><td class='num g'>+0.20 <span class='u'></span></td></tr><tr><td>pedestrians</td><td class='num'>124</td><td class='num'>125</td><td class='num g'>+1 <span class='u'>/h</span></td></tr><tr><td>parking spaces</td><td class='num'>142</td><td class='num'>167</td><td class='num n'>+25 <span class='u'></span></td></tr><tr><td>parking occupancy</td><td class='num'>1.20</td><td class='num'>1.02</td><td class='num n'>−0.18 <span class='u'></span></td></tr><tr><td>car share</td><td class='num'>65.6</td><td class='num'>68.5</td><td class='num b'>+2.9 <span class='u'>%</span></td></tr><tr><td>second-row stops (1 = today)</td><td class='num'>1.27</td><td class='num'>0.59</td><td class='num g'>−0.67 <span class='u'>index</span></td></tr><tr><td>bike share</td><td class='num'>4.7</td><td class='num'>4.3</td><td class='num b'>−0.4 <span class='u'>%</span></td></tr><tr><td>bus share</td><td class='num'>28.3</td><td class='num'>25.8</td><td class='num b'>−2.5 <span class='u'>%</span></td></tr><tr><td>accident index</td><td class='num'>100.0</td><td class='num'>91.8</td><td class='num g'>−8.2 <span class='u'></span></td></tr><tr><td>PM2.5</td><td class='num'>22.84</td><td class='num'>22.88</td><td class='num b'>+0.05 <span class='u'>µg/m³</span></td></tr></tbody></table></div>
+  <details><summary>Why, sources and flags</summary><p>“Adding a mobility hub reduces boulevard and/or kerbside parking” (Game Structure doc) is read here as: the hub <i>takes over</i> the
+kerb cars, so the player can free the kerb. The other reading, where the hub removes kerb spaces automatically, would need an extra rule.
+Say so if that is meant.</p>
+<p>Floor size: about 700 m² at about 25 m² per space including aisles <a class='cite' href='#src-garage' title='Stellplatzsatzung Heroldsberg 2025 (25 m² per space including access) and Munich, Studie Quartiersgaragen 2023'>[18]</a>, so 25 spaces. Micro-hub: in the KoMoDo pilot,
+cargo bikes from one shared micro-depot delivered about 160,000 parcels in a year <a class='cite' href='#src-komodo' title='Senatsverwaltung UVK 2019, KoMoDo: parcel delivery by cargo bike from shared micro-depots, Prenzlauer Berg (about 160,000 parcels and 38,000 cargo-bike km in one year)'>[19]</a>; Berlin has studied where micro-depots
+fit best <a class='cite' href='#src-mikro' title='Land Berlin, Studie zu Potenzialen und Wirkungen von Mikro-Depots'>[20]</a>. The −45 % of second-row stops and −12 vans/h are estimates for this map <b>[estimate]</b>.</p></details>
+  <div class="fb" data-item="I7">
+    <div class="choice">
+      <label><input type="radio" name="d-I7" value="agree"> agree</label>
+      <label><input type="radio" name="d-I7" value="change"> change</label>
+      <label><input type="radio" name="d-I7" value="drop"> drop</label>
+      <label><input type="radio" name="d-I7" value="later"> later</label>
+    </div>
+    <textarea placeholder="Hub takes over kerb cars (as drafted), or removes kerb spaces itself?"></textarea>
+  </div>
+</article>
+<article class="item" id="I8">
+  <header><span class="iid">I8</span><h3>High-rise: 50/50 office and residential (sim effect, Robert&#x27;s task)</h3><div class="chips"><span class='chip sim'>Sim</span><span class='chip game'>Game / mini-game</span><span class='chip fb'>Feedback</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><p>A new element above floor 5 with “no high-rise” (start) and “high-rise”. It is offered only once all five floors are built,
+and it comes whole or not at all. There is no choice of use: 50 % office, 50 % residential.</p></div>
+    <div><h4>Sim effect</h4><p><b>Proposal</b>: about 15 floors × 700 m² above the stack, half residential (about <b>105 residents</b>) and half office (about <b>210 jobs</b>).
+Peak-hour trips: residents × 3.3 trips/day × 10 %, plus jobs × 40 % arriving at peak, which is about <b>119 people/h</b>. They go into
+<code>effective_trip_demand</code>, minus the share walked locally (I9).</p>
+<p><b>Does it break a working street?</b> Built honestly (×1), no. On top of the 5 floors it adds cars
++20/h and displaced cars
++16/h. Read at district scale (×8, see below), it adds cars
++158/h, displaced cars
++123/h (+23 %), NO₂ +1.24
+and health −0.35.</p>
+<p><b>Game message</b> when displaced cars rise more than 10 % after the tower goes up: “Your traffic system is out of sync: many
+more people now live in the district.”</p></div>
+  </div>
+  <div class="tables"><table class='dt'><caption><b>high-rise ×8 on top of the 5 floors</b> <span>against “5 public floors only, district reading ×8”</span></caption><thead><tr><th></th><th>before</th><th>after</th><th>change</th></tr></thead><tbody><tr><td>cars</td><td class='num'>2 593</td><td class='num'>2 751</td><td class='num b'>+158 <span class='u'>veh/h</span></td></tr><tr><td>displaced cars</td><td class='num'>547</td><td class='num'>670</td><td class='num b'>+123 <span class='u'>veh/h</span></td></tr><tr><td>trip demand</td><td class='num'>9 461</td><td class='num'>10 035</td><td class='num b'>+574 <span class='u'>people/h</span></td></tr><tr><td>noise</td><td class='num'>75.31</td><td class='num'>75.57</td><td class='num b'>+0.26 <span class='u'>dB</span></td></tr><tr><td>NO₂</td><td class='num'>26.42</td><td class='num'>27.66</td><td class='num b'>+1.24 <span class='u'>µg/m³</span></td></tr><tr><td>health index</td><td class='num'>47.71</td><td class='num'>47.36</td><td class='num b'>−0.35 <span class='u'></span></td></tr><tr><td>public space quality</td><td class='num'>2.82</td><td class='num'>2.78</td><td class='num b'>−0.04 <span class='u'></span></td></tr><tr><td>pedestrians</td><td class='num'>204</td><td class='num'>579</td><td class='num g'>+375 <span class='u'>/h</span></td></tr><tr><td>car share</td><td class='num'>32.8</td><td class='num'>31.5</td><td class='num g'>−1.3 <span class='u'>%</span></td></tr><tr><td>new residents</td><td class='num'>0</td><td class='num'>105</td><td class='num n'>+105 <span class='u'></span></td></tr><tr><td>new trips</td><td class='num'>0</td><td class='num'>949</td><td class='num n'>+949 <span class='u'>people/h</span></td></tr><tr><td>bike share</td><td class='num'>17.3</td><td class='num'>16.6</td><td class='num b'>−0.7 <span class='u'>%</span></td></tr><tr><td>bus share</td><td class='num'>47.5</td><td class='num'>45.9</td><td class='num b'>−1.6 <span class='u'>%</span></td></tr><tr><td>PM2.5</td><td class='num'>16.37</td><td class='num'>16.73</td><td class='num b'>+0.36 <span class='u'>µg/m³</span></td></tr></tbody></table></div>
+  <details><summary>Why, sources and flags</summary><p><b>District reading</b>: <code>district_scale</code> multiplies the new trips. It follows the existing Tier 2 decision that “the
+intersection stands for the whole city”. ×1 means this one building. ×8 means the district densifies like this, which is what the
+message says <b>[game decision]</b>. One tower alone is about +1 % of the 10,008 people/h, which is too little to feel.</p>
+<p><b>Numbers</b>: about 50 m² of floor area per resident including circulation (Mitte: 36 m² of living space per resident <a class='cite' href='#src-wohn' title='Abgeordnetenhaus Berlin, Drucksache 19/23548 (living space per resident by district, 2024: Mitte 36.0 m²)'>[10]</a>);
+about 25 m² of floor area per office job (at most 15 m² of office area per workplace <a class='cite' href='#src-buero' title='Bremen, Richtlinie Flächenstandard Büroräume (on average at most 15 m² of office area per workplace; about 25 m² of floor area with circulation)'>[21]</a>); 3.3 trips per person per day
+<a class='cite' href='#src-srv' title='SrV 2023 Berlin, Steckbrief (3.3 trips per person per day, all residents)'>[22]</a>; 10 % of daily trips in the peak hour and 40 % of office arrivals at peak <b>[estimate: common planning values, no source
+found]</b>. The 50/50 mix fits the Berlin high-rise guideline, which asks for mixed use <a class='cite' href='#src-hhl' title='Senatsverwaltung Stadtentwicklung, Hochhausleitbild für Berlin (applies from about 35 m; mixed use required, commercial towers need a share of uses such as housing)'>[23]</a>. Office or residential towers near
+Alexanderplatz: question for Kai.</p></details>
+  <div class="fb" data-item="I8">
+    <div class="choice">
+      <label><input type="radio" name="d-I8" value="agree"> agree</label>
+      <label><input type="radio" name="d-I8" value="change"> change</label>
+      <label><input type="radio" name="d-I8" value="drop"> drop</label>
+      <label><input type="radio" name="d-I8" value="later"> later</label>
+    </div>
+    <textarea placeholder="district_scale: 1 (honest), 8 (district), or another value?"></textarea>
+  </div>
+</article>
+<article class="item" id="I9">
+  <header><span class="iid">I9</span><h3>How added functions and added residents counter each other (Robert&#x27;s task)</h3><div class="chips"><span class='chip sim'>Sim</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><p>No module of its own: this is the rule behind I3, I8 and I10–I12.</p></div>
+    <div><h4>Sim effect</h4><p><b>One rule</b>: new residents, workers and guests bring trips (<code>new_trips_h</code>). The more destinations there are
+nearby, the more of those trips are walked instead of driven:</p>
+<pre>local_capture = min(0.5, 0.15 + 0.35 · destination_density_index / 100)
+effective_trip_demand = traffic_demand_input · (1 − substitutable_fraction) + new_trips_h · (1 − local_capture)
+number_of_pedestrians = ( … today … + new_trips_h · local_capture ) · (1 − 0.20 · rain)</pre>
+<p>So functions do two things. They lower the existing demand, through the existing <code>substitutable_fraction</code>, and they
+keep the newcomers' trips on foot. This is why the tower can only come after the public floors.</p>
+<table class="mt"><thead><tr><th>reading</th><th>floors under the tower</th><th>walked</th><th>trips added</th><th>trips walked</th><th>cars/h</th><th>displaced</th><th>health</th></tr></thead>
+<tbody><tr><td>×1</td><td>none</td><td class='num'>27 %</td><td class='num'>86</td><td class='num'>32</td><td class='num'>2594</td><td class='num'>633</td><td class='num'>45.71</td></tr><tr><td>×1</td><td>kindergarten</td><td class='num'>31 %</td><td class='num'>81</td><td class='num'>37</td><td class='num'>2577</td><td class='num'>620</td><td class='num'>45.95</td></tr><tr><td>×1</td><td>+ sport</td><td class='num'>35 %</td><td class='num'>77</td><td class='num'>42</td><td class='num'>2565</td><td class='num'>610</td><td class='num'>46.15</td></tr><tr><td>×1</td><td>+ co-working</td><td class='num'>40 %</td><td class='num'>72</td><td class='num'>47</td><td class='num'>2556</td><td class='num'>604</td><td class='num'>46.30</td></tr><tr><td>×8</td><td>none</td><td class='num'>27 %</td><td class='num'>691</td><td class='num'>259</td><td class='num'>2756</td><td class='num'>760</td><td class='num'>45.04</td></tr><tr><td>×8</td><td>kindergarten</td><td class='num'>31 %</td><td class='num'>652</td><td class='num'>297</td><td class='num'>2730</td><td class='num'>739</td><td class='num'>45.43</td></tr><tr><td>×8</td><td>+ sport</td><td class='num'>35 %</td><td class='num'>613</td><td class='num'>336</td><td class='num'>2709</td><td class='num'>723</td><td class='num'>45.71</td></tr><tr><td>×8</td><td>+ co-working</td><td class='num'>40 %</td><td class='num'>574</td><td class='num'>375</td><td class='num'>2691</td><td class='num'>709</td><td class='num'>46.01</td></tr></tbody></table>
+<p class="small">Working street without the tower: 2571 cars/h, 616 displaced,
+health 45.84. At building scale (×1), three new purposes more than offset the tower. At district scale
+(×8), they offset about a third.</p></div>
+  </div>
+  
+  <details><summary>Why, sources and flags</summary><p>The internal-capture idea comes from mixed-use trip generation: developments with diverse uses on site keep a large share
+of trips internal, and standard ITE rates understate this <a class='cite' href='#src-ewing' title='Ewing et al. 2011, Traffic Generated by Mixed-Use Developments: Six-Region Study, J. Urban Planning and Development 137(3):248–261, doi:10.1061/(ASCE)UP.1943-5444.0000068; EPA MXD model'>[24]</a>. It stacks on the existing, sourced
+<code>substitutable_fraction</code> (Cervero & Kockelman 1997; Ewing & Cervero 2010). The 15 % floor and 50 % cap are design values
+<b>[estimate]</b>; the EPA MXD spreadsheet from the same study could calibrate them.</p></details>
+  <div class="fb" data-item="I9">
+    <div class="choice">
+      <label><input type="radio" name="d-I9" value="agree"> agree</label>
+      <label><input type="radio" name="d-I9" value="change"> change</label>
+      <label><input type="radio" name="d-I9" value="drop"> drop</label>
+      <label><input type="radio" name="d-I9" value="later"> later</label>
+    </div>
+    <textarea placeholder="Agree with the rule? Are the floor and cap (15 % / 50 %) OK?"></textarea>
+  </div>
+</article></section><section id='sp9'><h2>SP 9 · new building B: the lot</h2>
+<article class="item" id="I10">
+  <header><span class="iid">I10</span><h3>Lot B: one switch, five options, club at the start</h3><div class="chips"><span class='chip sim'>Sim</span><span class='chip game'>Game / mini-game</span><span class='chip fb'>Feedback</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><table class='mt'><tbody><tr><td class='old'>abandoned site, gastronomy</td><td><span class='k merge'>merge</span></td><td>club / bar (start state, an abandoned-style place)</td><td><code>lot_use = 0</code></td></tr><tr><td class='old'>social housing</td><td><span class='k connect'>connect</span></td><td>social housing / Baugruppe</td><td><code>lot_use = 1</code></td></tr><tr><td class='old'>luxury building</td><td><span class='k connect'>connect</span></td><td>luxury housing (one facade only)</td><td><code>lot_use = 2</code></td></tr><tr><td class='old'>short term appartements</td><td><span class='k merge'>merge</span></td><td>hotel / short-term apartments</td><td><code>lot_use = 3</code></td></tr><tr><td class='old'>playground</td><td><span class='k connect'>connect</span></td><td>playground with greening</td><td><code>lot_use = 4, park = 1</code></td></tr></tbody></table></div>
+    <div><h4>Sim effect</h4><table class="mt"><thead><tr><th>code</th><th>option</th><th>was</th><th>residents</th><th>trip demand</th><th>cars/h</th><th>canopy %</th><th>health</th></tr></thead>
+<tbody><tr><td><b>0</b></td><td>club (start)</td><td class='old'>abandoned site + gastronomy</td><td class='num'>+0</td><td class='num'>+0</td><td class='num'>+0</td><td class='num'>+0.00</td><td class='num'>+0.00</td></tr><tr><td><b>1</b></td><td>social housing</td><td class='old'>social housing</td><td class='num'>+80</td><td class='num'>+19</td><td class='num'>+12</td><td class='num'>+0.00</td><td class='num'>−0.04</td></tr><tr><td><b>2</b></td><td>luxury housing (one facade)</td><td class='old'>luxury building</td><td class='num'>+40</td><td class='num'>+10</td><td class='num'>+5</td><td class='num'>+0.00</td><td class='num'>−0.02</td></tr><tr><td><b>3</b></td><td>hotel / short-term apartments</td><td class='old'>short term appartements</td><td class='num'>+0</td><td class='num'>+23</td><td class='num'>+25</td><td class='num'>+0.00</td><td class='num'>−0.12</td></tr><tr><td><b>4</b></td><td>playground</td><td class='old'>playground</td><td class='num'>+0</td><td class='num'>−59</td><td class='num'>−33</td><td class='num'>+5.22</td><td class='num'>+2.14</td></tr></tbody></table>
+<p><b>Club</b>: it is the start state, so today is unchanged. It has no peak-hour effect, because the sim runs on a weekday morning, when
+a club is closed. Its sim value is what you give up by replacing it. A space-activity hook is ready for the evening scene or mini-game
+(meeting: “may come later”). Once removed, there is no replacement club (meeting decision).</p>
+<p><b>Social and luxury</b>: about 2,400 m² of living space at 30 m² per person (80 people) or 60 m² per person (40 people).</p>
+<p><b>Hotel</b>: about 80 guests at 4 trips/day, plus about 12 taxi trips/h (with empty returns) added to the cars. The lower public
+space quality reaches the sim only through that traffic. Gentrification stays out (meeting).</p>
+<p><b>Playground</b>: <code>park</code> = 1 (a destination) and 600 m² of trees in <code>greenery</code>. Players at the workshop liked
+that the playground brings greening beyond itself.</p>
+<p class="fbk"><b>Feedback:</b> NPCs standing around the club; more NPCs with the housing; taxis in front of the hotel.</p>
+<p>One switch <code>lot_use</code> (0–4, <code>set</code>), read by <code>new_residents</code>, <code>new_trips_h</code>,
+<code>service_vehicle_delta</code>, <code>greenery</code> and <code>rain_retention</code>.</p></div>
+  </div>
+  <div class="tables"><table class='dt'><caption><b>SP 9 lot: playground</b> <span>against street today</span></caption><thead><tr><th></th><th>before</th><th>after</th><th>change</th></tr></thead><tbody><tr><td>cars</td><td class='num'>5 485</td><td class='num'>5 452</td><td class='num g'>−33 <span class='u'>veh/h</span></td></tr><tr><td>displaced cars</td><td class='num'>1 649</td><td class='num'>1 622</td><td class='num g'>−27 <span class='u'>veh/h</span></td></tr><tr><td>trip demand</td><td class='num'>9 586</td><td class='num'>9 527</td><td class='num g'>−59 <span class='u'>people/h</span></td></tr><tr><td>noise</td><td class='num'>78.89</td><td class='num'>78.87</td><td class='num g'>−0.03 <span class='u'>dB</span></td></tr><tr><td>NO₂</td><td class='num'>50.65</td><td class='num'>50.38</td><td class='num g'>−0.27 <span class='u'>µg/m³</span></td></tr><tr><td>temperature</td><td class='num'>19.00</td><td class='num'>18.22</td><td class='num g'>−0.78 <span class='u'>°C</span></td></tr><tr><td>health index</td><td class='num'>23.56</td><td class='num'>25.70</td><td class='num g'>+2.14 <span class='u'></span></td></tr><tr><td>public space quality</td><td class='num'>2.33</td><td class='num'>5.96</td><td class='num g'>+3.63 <span class='u'></span></td></tr><tr><td>pedestrians</td><td class='num'>105</td><td class='num'>147</td><td class='num g'>+42 <span class='u'>/h</span></td></tr><tr><td>visual greenery</td><td class='num'>0.0</td><td class='num'>17.5</td><td class='num g'>+17.5 <span class='u'></span></td></tr><tr><td>canopy</td><td class='num'>0.00</td><td class='num'>5.22</td><td class='num g'>+5.22 <span class='u'>%</span></td></tr><tr><td>car share</td><td class='num'>69.3</td><td class='num'>68.9</td><td class='num g'>−0.4 <span class='u'>%</span></td></tr><tr><td>walked locally</td><td class='num'>0.27</td><td class='num'>0.31</td><td class='num g'>+0.04 <span class='u'>share</span></td></tr><tr><td>rain held back</td><td class='num'>0.0</td><td class='num'>4.7</td><td class='num g'>+4.7 <span class='u'>%</span></td></tr><tr><td>PM2.5</td><td class='num'>23.29</td><td class='num'>23.21</td><td class='num g'>−0.08 <span class='u'>µg/m³</span></td></tr></tbody></table></div>
+  <details><summary>Why, sources and flags</summary><p>Living space per person: Mitte averages 36 m² <a class='cite' href='#src-wohn' title='Abgeordnetenhaus Berlin, Drucksache 19/23548 (living space per resident by district, 2024: Mitte 36.0 m²)'>[10]</a>. Social housing is allocated at one room per person <a class='cite' href='#src-wbs' title='Senatsverwaltung Wohnen, Wohnberechtigungsschein (social housing is sized at one room per person)'>[25]</a>,
+so 30 m² is plausible; 60 m² for luxury housing <b>[estimate]</b>. Hotel: the ITE rate for US hotels is about 8–11 car trips per room per day,
+with ride-hailing about 10 % of them <a class='cite' href='#src-ite' title='CEQA hotel traffic study using ITE Trip Generation, land use 310 (daily vehicle trips = 10.84 × rooms − 423.5; ride-hailing about 10 % of vehicle trips; a US setting, so an upper bound)'>[26]</a>. That is a car-heavy upper bound; 4 trips per guest and about 20 % by taxi are estimates
+for Mitte <b>[estimate]</b>. Playground greening: 600 m² is a design value. The playground still needs a tree
+for shade by law (as in <code>plaza_check_play_shade</code>).</p></details>
+  <div class="fb" data-item="I10">
+    <div class="choice">
+      <label><input type="radio" name="d-I10" value="agree"> agree</label>
+      <label><input type="radio" name="d-I10" value="change"> change</label>
+      <label><input type="radio" name="d-I10" value="drop"> drop</label>
+      <label><input type="radio" name="d-I10" value="later"> later</label>
+    </div>
+    <textarea placeholder="Hotel: add a direct penalty on public space quality, or keep it traffic-only?"></textarea>
+  </div>
+</article></section><section id='sp7'><h2>SP 7 · public space (on hold)</h2>
+<article class="item" id="I11">
+  <header><span class="iid">I11</span><h3>Public space and ground floors: on hold</h3><div class="chips"><span class='chip hold'>On hold</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><p>Red at SP 7: <code>(empty)</code>, <code>New option</code>, <code>bakery</code>, <code>bicycle shop</code>, <code>kindergarten</code>, <code>kiosk</code>.</p></div>
+    <div><h4>Sim effect</h4><p>On hold until the talks with Christoph and the extra funding (meeting decision). Nothing is connected now.</p>
+<p><b>Ready for later</b>, without new nodes: kindergarten → <code>school</code>, bakery → <code>local_services</code>,
+bicycle shop → <code>bike_parking</code> (+1), kiosk → <code>community_pavilion</code>.</p>
+<p><b>Clean-up now</b>: delete the blank “New option” (<code>id_469</code>) and the empty café-extras sub-element
+(<code>id_401</code> / <code>id_402</code>).</p></div>
+  </div>
+  
+  
+  <div class="fb" data-item="I11">
+    <div class="choice">
+      <label><input type="radio" name="d-I11" value="agree"> agree</label>
+      <label><input type="radio" name="d-I11" value="change"> change</label>
+      <label><input type="radio" name="d-I11" value="drop"> drop</label>
+      <label><input type="radio" name="d-I11" value="later"> later</label>
+    </div>
+    <textarea placeholder="OK to delete the two blank entries now?"></textarea>
+  </div>
+</article></section><section id='shared'><h2>Shared parts</h2>
+<article class="item" id="I12">
+  <header><span class="iid">I12</span><h3>New output for the heavy rain event (Schwammstadt)</h3><div class="chips"><span class='chip sim'>Sim</span><span class='chip fb'>Feedback</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><p>No module. It is fed by the green roofs, the rooftop gardens, the sidewalk extension, the green boulevard, the water features and the playground.</p></div>
+    <div><h4>Sim effect</h4><p><code>rain_retention</code> = % of a 30 mm cloudburst on the map (plus the 5 roofs) that is held back. It starts at 0
+(sealed street). It drives the feedback (puddles, flooded kerbs) in the planned rain event, and nothing else yet. The meeting asked for
+sim feedback only.</p>
+<p>Both sets as gardens give +18.1 %, the sidewalk extension +20.9 %.</p></div>
+  </div>
+  
+  <details><summary>Why, sources and flags</summary><p>Roof volumes are sourced in I5 <a class='cite' href='#src-psu' title='Penn State Extension, Green Roofs: 3–4 in (8–10 cm) of growing medium holds about 25 mm of rain per event'>[17]</a><a class='cite' href='#src-baunetz' title='Baunetz Wissen, Regenrückhaltung durch Gründächer (annual retention: extensive 60–90 %, intensive almost 99 %; FLL runoff coefficient 0.3 for a 10–15 cm build-up)'>[15]</a>. Volumes for the street parts (tree pits, boulevard, water features) are estimates <b>[estimate]</b>.</p></details>
+  <div class="fb" data-item="I12">
+    <div class="choice">
+      <label><input type="radio" name="d-I12" value="agree"> agree</label>
+      <label><input type="radio" name="d-I12" value="change"> change</label>
+      <label><input type="radio" name="d-I12" value="drop"> drop</label>
+      <label><input type="radio" name="d-I12" value="later"> later</label>
+    </div>
+    <textarea placeholder="Comment for the next session (optional)"></textarea>
+  </div>
+</article>
+<article class="item" id="I13">
+  <header><span class="iid">I13</span><h3>Everything at once (sanity check)</h3><div class="chips"><span class='chip sim'>Sim</span></div></header>
+  <div class="cols">
+    <div><h4>Modules</h4><p>Wi-Fi, roof sets A green / B garden, 5 floors + high-rise (×1), social housing, on a working street.</p></div>
+    <div><h4>Sim effect</h4><p>Every scenario settles within 10 passes (the game's limit is 16). With every new switch off, all 142 existing nodes keep their values in 6 scenes.</p></div>
+  </div>
+  <div class="tables"><table class='dt'><caption><b>All drafts at once (working street)</b> <span>against a street that already works (bike + bus lane, 1 car lane)</span></caption><thead><tr><th></th><th>before</th><th>after</th><th>change</th></tr></thead><tbody><tr><td>cars</td><td class='num'>2 571</td><td class='num'>2 616</td><td class='num b'>+45 <span class='u'>veh/h</span></td></tr><tr><td>displaced cars</td><td class='num'>616</td><td class='num'>565</td><td class='num g'>−51 <span class='u'>veh/h</span></td></tr><tr><td>trip demand</td><td class='num'>9 586</td><td class='num'>9 546</td><td class='num g'>−40 <span class='u'>people/h</span></td></tr><tr><td>noise</td><td class='num'>75.82</td><td class='num'>75.35</td><td class='num g'>−0.46 <span class='u'>dB</span></td></tr><tr><td>NO₂</td><td class='num'>27.38</td><td class='num'>26.60</td><td class='num g'>−0.78 <span class='u'>µg/m³</span></td></tr><tr><td>temperature</td><td class='num'>19.00</td><td class='num'>18.81</td><td class='num g'>−0.19 <span class='u'>°C</span></td></tr><tr><td>health index</td><td class='num'>45.84</td><td class='num'>48.40</td><td class='num g'>+2.56 <span class='u'></span></td></tr><tr><td>public space quality</td><td class='num'>2.75</td><td class='num'>7.78</td><td class='num g'>+5.03 <span class='u'></span></td></tr><tr><td>space activity</td><td class='num'>0.0</td><td class='num'>11.3</td><td class='num g'>+11.3 <span class='u'></span></td></tr><tr><td>pedestrians</td><td class='num'>106</td><td class='num'>289</td><td class='num g'>+183 <span class='u'>/h</span></td></tr><tr><td>visual greenery</td><td class='num'>0.0</td><td class='num'>5.4</td><td class='num g'>+5.4 <span class='u'></span></td></tr><tr><td>parking spaces</td><td class='num'>142</td><td class='num'>167</td><td class='num n'>+25 <span class='u'></span></td></tr><tr><td>parking occupancy</td><td class='num'>1.20</td><td class='num'>1.02</td><td class='num n'>−0.18 <span class='u'></span></td></tr><tr><td>car share</td><td class='num'>32.5</td><td class='num'>32.6</td><td class='num b'>+0.1 <span class='u'>%</span></td></tr><tr><td>new residents</td><td class='num'>0</td><td class='num'>212</td><td class='num n'>+212 <span class='u'></span></td></tr><tr><td>new trips</td><td class='num'>0</td><td class='num'>154</td><td class='num n'>+154 <span class='u'>people/h</span></td></tr><tr><td>walked locally</td><td class='num'>0.27</td><td class='num'>0.41</td><td class='num g'>+0.13 <span class='u'>share</span></td></tr><tr><td>rain held back</td><td class='num'>0.0</td><td class='num'>12.7</td><td class='num g'>+12.7 <span class='u'>%</span></td></tr><tr><td>second-row stops (1 = today)</td><td class='num'>1.27</td><td class='num'>0.59</td><td class='num g'>−0.67 <span class='u'>index</span></td></tr><tr><td>bike attractiveness</td><td class='num'>14.0</td><td class='num'>17.0</td><td class='num g'>+3.0 <span class='u'></span></td></tr><tr><td>bus attractiveness</td><td class='num'>42.4</td><td class='num'>46.4</td><td class='num g'>+4.0 <span class='u'></span></td></tr><tr><td>bike share</td><td class='num'>16.6</td><td class='num'>17.2</td><td class='num g'>+0.7 <span class='u'>%</span></td></tr><tr><td>bus share</td><td class='num'>49.7</td><td class='num'>46.9</td><td class='num b'>−2.8 <span class='u'>%</span></td></tr><tr><td>accident index</td><td class='num'>100.0</td><td class='num'>91.8</td><td class='num g'>−8.2 <span class='u'></span></td></tr><tr><td>PM2.5</td><td class='num'>16.52</td><td class='num'>16.42</td><td class='num g'>−0.10 <span class='u'>µg/m³</span></td></tr></tbody></table></div>
+  
+  <div class="fb" data-item="I13">
+    <div class="choice">
+      <label><input type="radio" name="d-I13" value="agree"> agree</label>
+      <label><input type="radio" name="d-I13" value="change"> change</label>
+      <label><input type="radio" name="d-I13" value="drop"> drop</label>
+      <label><input type="radio" name="d-I13" value="later"> later</label>
+    </div>
+    <textarea placeholder="Comment for the next session (optional)"></textarea>
+  </div>
+</article></section>
+<section id='sources'><h2>Sources</h2><p class='small'>Researched on 2026-12-10. Numbers in square brackets on the page link here. Where a source gives the direction but not the size, the page says “estimate”.</p><ol class='srcs'><li id='src-hampton'>Hampton, Livio &amp; Sessions Goulet 2010, The Social Life of Wireless Urban Spaces, Journal of Communication 60(4):701–722 (Wi-Fi in 7 parks and plazas; over half the users were working; a narrower social mix than other visitors) · <a href='https://lirneasia.net/wp-content/uploads/2009/05/hampton.pdf' target='_blank' rel='noopener'>link</a></li><li id='src-ihk'>IHK Berlin, BIEK &amp; Fuhrgewerbe-Innung 2023, Pilotprojekt Ladezone Grunewaldstraße (about 90 % of 900 businesses depend on loading zones; missing or blocked zones mean second-row delivery) · <a href='https://www.ihk.de/berlin/politische-positionen-und-statistiken-channel/innovation/energie/pilotprojekt-ladezone-grunewaldstrasse-5071176' target='_blank' rel='noopener'>link</a></li><li id='src-itf'>ITF/OECD, Drop-off collection points / pick-up consolidation (pickup points cut van-km by bundling stops; InPost: about 600 parcels/day on 70 km against 60 by home delivery) · <a href='https://www.itf-oecd.org/node/25137' target='_blank' rel='noopener'>link</a></li><li id='src-gwu'>GWU / NUS model of Singapore&#x27;s mixed locker and home delivery: distance +30 %, so lockers do not save van-km automatically · <a href='https://business.gwu.edu/node/8636' target='_blank' rel='noopener'>link</a></li><li id='src-adfc'>ADFC Fahrradklima-Test 2024, results (lack of checks on illegal parking in bike lanes is among the worst-rated items, grade 4.7) · <a href='https://www.adfc.de/fileadmin/user_upload/Radwelt/Radwelt_2025/06-11_RW0325_FKT.pdf' target='_blank' rel='noopener'>link</a></li><li id='src-bvg'>BVG 2026, bus lane campaign (about 1,600 blocked bus lanes recorded per month); Tagesspiegel: parked vehicles in bus lanes are one of the main causes of BVG delays · <a href='https://www.bvg.de/de/unternehmen/medienportal/pressemitteilungen/2026-10-05-pm-busspurkampagne' target='_blank' rel='noopener'>link</a></li><li id='src-udv'>UDV 2020, Unfallrisiko Parken für schwächere Verkehrsteilnehmer, Forschungsbericht 66 (18 % of crashes injuring pedestrians or cyclists involve parked vehicles, against 5 % in police statistics; for pedestrians the problem is blocked sight lines, whether the parking is legal or not) · <a href='https://www.udv.de/resource/blob/81852/8d67339aacc9a8d2eb6862f79953ec7b/unfallristiko-parken-data.pdf' target='_blank' rel='noopener'>link</a></li><li id='src-klad'>Kladeftiras &amp; Antoniou 2013, Simulation-Based Assessment of Double-Parking Impacts on Traffic and Environmental Conditions, TRR 2390:121–130, doi:10.3141/2390-13 (Athens: less double parking improves every traffic indicator and cuts CO₂, CO and HC) · <a href='https://trid.trb.org/view/1241177' target='_blank' rel='noopener'>link</a></li><li id='src-uttri'>UTTRI 2017, Impacts of Illegal On-Street Parking on Toronto&#x27;s CBD Congestion (summarises the Athens study as +10–15 % speed and −15–20 % delay) · <a href='https://uttri.utoronto.ca/files/2017/09/Impacts-of-Illegal-On-Street-Parking-on-Torontos-CBD-Congestion.pdf' target='_blank' rel='noopener'>link</a></li><li id='src-wohn'>Abgeordnetenhaus Berlin, Drucksache 19/23548 (living space per resident by district, 2024: Mitte 36.0 m²) · <a href='https://pardok.parlament-berlin.de/starweb/adis/citat/VT/19/SchrAnfr/S19-23548.pdf' target='_blank' rel='noopener'>link</a></li><li id='src-dstudie'>TU Darmstadt &amp; Pestel-Institut 2019, Deutschland-Studie: housing potential from roof extensions (summary) · <a href='https://hausundgrund.de/sites/default/files/downloads/deutschlandstudiekurzfassung0_0.pdf' target='_blank' rel='noopener'>link</a></li><li id='src-grcool'>Buildings 12(12):2159 (2022), green roofs in street canyons (Hangzhou, ENVI-met): pedestrian-level cooling of about 0.10–0.30 °C · <a href='https://www.mdpi.com/2075-5309/12/12/2159' target='_blank' rel='noopener'>link</a></li><li id='src-grheat'>Frontiers in Environmental Science 2022, Evaluating the Cooling Performance of Green Roofs under Extreme Heat (the effect weakens with building height; negligible above about 40–60 m) · <a href='https://doi.org/10.3389/fenvs.2022.874614' target='_blank' rel='noopener'>link</a></li><li id='src-solar'>Umweltatlas Berlin, Solaranlagen: method (planning yield 900 kWh per kW per year) · <a href='https://www.berlin.de/umweltatlas/energie/solaranlagen/fortlaufend-aktualisiert/methode/' target='_blank' rel='noopener'>link</a></li><li id='src-baunetz'>Baunetz Wissen, Regenrückhaltung durch Gründächer (annual retention: extensive 60–90 %, intensive almost 99 %; FLL runoff coefficient 0.3 for a 10–15 cm build-up) · <a href='https://www.baunetzwissen.de/flachdach/fachwissen/gruendaecher/regenrueckhaltung-retention-durch-und-auf-gruendaechern-7791892' target='_blank' rel='noopener'>link</a></li><li id='src-uba'>Umweltbundesamt 2026, Schwammstadt: tender recommendation for green roofs (retention roofs hold far more than simple extensive ones) · <a href='https://www.umweltbundesamt.de/system/files/medien/11850/publikationen/2026-10/Schwammstadt_Ausschreibungsempfehlung_Gr%C3%BCndach.pdf' target='_blank' rel='noopener'>link</a></li><li id='src-psu'>Penn State Extension, Green Roofs: 3–4 in (8–10 cm) of growing medium holds about 25 mm of rain per event · <a href='https://extension.psu.edu/green-roofs-benefits-and-design-considerations' target='_blank' rel='noopener'>link</a></li><li id='src-garage'>Stellplatzsatzung Heroldsberg 2025 (25 m² per space including access) and Munich, Studie Quartiersgaragen 2023 · <a href='https://stadt.muenchen.de/dam/jcr:5a6bb8e1-b5d3-4d63-a183-21cea236119f/230420_Studie_Quartiersgaragen_komprimiert.pdf' target='_blank' rel='noopener'>link</a></li><li id='src-komodo'>Senatsverwaltung UVK 2019, KoMoDo: parcel delivery by cargo bike from shared micro-depots, Prenzlauer Berg (about 160,000 parcels and 38,000 cargo-bike km in one year) · <a href='https://www.berlin.de/sen/uvk/presse/pressemitteilungen/2019/pressemitteilung.813512.php' target='_blank' rel='noopener'>link</a></li><li id='src-mikro'>Land Berlin, Studie zu Potenzialen und Wirkungen von Mikro-Depots · <a href='https://www.berlin.de/sen/uvk/mobilitaet-und-verkehr/verkehrspolitik/forschungs-und-entwicklungsprojekte/abgeschlossene-projekte/mikro-depots-1639991.php' target='_blank' rel='noopener'>link</a></li><li id='src-buero'>Bremen, Richtlinie Flächenstandard Büroräume (on average at most 15 m² of office area per workplace; about 25 m² of floor area with circulation) · <a href='https://umwelt-online.de/recht/bau/laender/hb/bueroflrl.htm' target='_blank' rel='noopener'>link</a></li><li id='src-srv'>SrV 2023 Berlin, Steckbrief (3.3 trips per person per day, all residents) · <a href='https://www.berlin.de/sen/uvk/_assets/verkehr/verkehrsdaten/zahlen-und-fakten/mobilitaet-in-staedten-srv-2023/srv_2023_berlin_steckbrief.pdf' target='_blank' rel='noopener'>link</a></li><li id='src-hhl'>Senatsverwaltung Stadtentwicklung, Hochhausleitbild für Berlin (applies from about 35 m; mixed use required, commercial towers need a share of uses such as housing) · <a href='https://www.berlin.de/sen/stadtentwicklung/planung/hochhausleitbild/' target='_blank' rel='noopener'>link</a></li><li id='src-ewing'>Ewing et al. 2011, Traffic Generated by Mixed-Use Developments: Six-Region Study, J. Urban Planning and Development 137(3):248–261, doi:10.1061/(ASCE)UP.1943-5444.0000068; EPA MXD model · <a href='https://ascelibrary.com/doi/10.1061/%28ASCE%29UP.1943-5444.0000068' target='_blank' rel='noopener'>link</a></li><li id='src-wbs'>Senatsverwaltung Wohnen, Wohnberechtigungsschein (social housing is sized at one room per person) · <a href='https://www.berlin.de/sen/wohnen/wissen-fuer-mieter/berliner-mietratgeber/wohnberechtigungsschein/' target='_blank' rel='noopener'>link</a></li><li id='src-ite'>CEQA hotel traffic study using ITE Trip Generation, land use 310 (daily vehicle trips = 10.84 × rooms − 423.5; ride-hailing about 10 % of vehicle trips; a US setting, so an upper bound) · <a href='https://files.ceqanet.lci.ca.gov/256853-4/attachment/8n4oTM3tzCcmQxynWGTbAgZ9wYiHyCC5FS7IK2IvYU9-U2hvh2ba6yMeE4t3sX-eL8nO_sG6YClebzaf0' target='_blank' rel='noopener'>link</a></li></ol></section>
+<section id="steps"><h2>Implementation steps for the next session</h2>
+<ol class="steps">
+<li>Read the exported feedback file and apply every “change” or “drop” to <code>handover_red_modules/build_proto.py</code>.</li>
+<li>I0: rerun <code>set_start_state.py</code> with <code>local_services: 1</code> added.</li>
+<li>Turn <code>build_proto.py</code> into an apply script. It writes <code>update.json</code>, backs up to
+<code>archive/update_before-red-modules.json</code>, and writes a dated note with the sources below and the remaining estimates on every new node and edge.</li>
+<li>Spawn map: set or add effects on SP 4 <code>id_345</code>; split SP 5 <code>id_362</code> into roof sets A/B; replace SP 6 <code>id_224</code>
+with five chained floor elements and a high-rise element; set up SP 9 <code>id_396</code> as <code>lot_use</code> with the club as start;
+delete <code>id_469</code>, <code>id_401</code>, <code>id_402</code>.</li>
+<li>Run <code>node handover_red_modules/run_proto.js</code> (pointed at <code>update.json</code>), every <code>handover_*/check_*.js</code>,
+and rebuild <code>spawn_tree</code>: the only red left should be at SP 7.</li>
+<li>Write <code>HANDOVER_red_modules.md</code> (what changed, numbers, flags) and commit.</li>
+</ol>
+<p class="small">Files: <code>handover_red_modules/build_proto.py</code> (the draft as code), <code>run_proto.js</code> (checks and scenarios),
+<code>build_plan_page.py</code> (this page).</p></section>
+<section id="final">
+<h2>Final comment</h2>
+<p>Anything not covered above: priorities, things to try first, questions for David, Christoph, Max or Kai.</p>
+<textarea id="general" placeholder="General feedback for the next session…"></textarea>
+<div class="btns"><button id="save">Save to project folder</button><button class="ghost" id="exp">Download .md</button>
+<button class="ghost" id="copy">Copy to clipboard</button><button class="ghost" id="show">Show text</button>
+<button class="ghost" id="clear">Clear</button><span id="status"></span></div>
+<div id="outbox" hidden><p>Export text. Select all (⌘A) and copy (⌘C) if the buttons above do not work in this browser.</p><textarea id="outtext" readonly></textarea></div>
+</section>
+</main>
+<script>
+const ITEMS = [{"sec": "Start", "id": "I0", "title": "Re-pin the four start values before connecting anything", "impl": "- Run `.venv/bin/python handover_source_of_truth/set_start_state.py` after adding `\"local_services\": 1` to its START table. Expected: school 0, park 0, protected_intersection 0, local_services 1 in both `value` and `baseline_value`."}, {"sec": "SP 4", "id": "I1", "title": "Wi-Fi + charging station (solar)", "impl": "- NEW `public_wifi` (active, 0\u20131, start 0) \u00b7 Module: public Wi-Fi + charging (solar)\n- MODIFY `space_activity_index` (passive, 0\u2013100, start 0) \u00b7 space activity index\n  - was: `100*(1 - exp(-2.4*( 0.45*min(1,cafe/2) + 0.40*urban_furniture_share + 0.15*min(1,cafe/2)*urban_furniture_share + 0.05*sidewalk_extension_spawn_2*urban_furniture_share )))`\n  - new: `100*(1 - exp(-2.4*( 0.45*min(1,cafe/2) + 0.40*urban_furniture_share + 0.15*min(1,cafe/2)*urban_furniture_share + 0.05*sidewalk_extension_spawn_2*urban_furniture_share  + 0.05*public_wifi )))`\n- SPAWN MAP: SP 4, sub-element `id_345` (unlocked by a/f option `id_344`): option `id_348` \u2192 label \"Wi-Fi + charging station (solar)\", node_id `public_wifi`, effects `[{node_id: public_wifi, op: set, value: 1}]`."}, {"sec": "SP 4", "id": "I2", "title": "Parcel station + loading bay", "impl": "- NEW `parcel_station` (active, 0\u20131, start 0) \u00b7 Module: parcel station + loading bay\n- SPAWN MAP: SP 4, `id_345`: option `id_347` \u2192 label \"parcel station + loading bay\", node_id `parcel_station`, effects set parcel_station = 1."}, {"sec": "Second row", "id": "D1", "title": "Second-row delivery: one index, seven effects (rework)", "impl": "- NEW `second_row_blocking` (passive, 0\u20131.5, start 1) \u00b7 Second-row delivery stops (1 = today)\n  - formula: `min(1.5, max(0.5, parking_occupancy/0.95)) * (1 - 0.30*parcel_station) * (1 - 0.45*min(1, mobility_hub))`\n- NEW `service_vehicle_delta` (passive, -50\u201350, start 0) \u00b7 Delivery vans saved / taxis added (veh/h)\n  - formula: `-4*parcel_station - 12*min(1, mobility_hub) + (lot_use == 3 ? 12 : 0)`\n- MODIFY `amount_of_cars` (passive, 0\u20132800, start 0) \u00b7 Amount of cars\n  - was: `served_car /1.1`\n  - new: `max(0, served_car /1.1 + service_vehicle_delta)`\n- MODIFY `mob_attract_bikes` (passive, 0\u2013100, start 0) \u00b7 Mobility attractiveness (bikes)\n  - was: `base + min( 42, speed_limit*18*(1 - 0.66*min(1, bike_lane_protection/4))     + bike_lane_protection*7.5     + protected_intersection*3   ) + max(10, total_bike_lanes*10) - 5.5*ns_outer_parking_spawn_4*min(1, bike_lanes_spawn_4)*(1 - min(1, bike_lane_protection/4))`\n  - new: `base + min( 42, speed_limit*18*(1 - 0.66*min(1, bike_lane_protection/4))     + bike_lane_protection*7.5     + protected_intersection*3   ) + max(10, total_bike_lanes*10) - 5.5*ns_outer_parking_spawn_4*min(1, bike_lanes_spawn_4)*(1 - min(1, bike_lane_protection/4)) - 5*second_row_blocking*min(1, bike_lanes_spawn_2)*(1 - min(1, bike_lane_protection/4))`\n- MODIFY `mob_attract_bus` (passive, 0\u2013108.2, start 0) \u00b7 Mobility attractiveness busses\n  - was: `bus_stop_access + total_bus_lanes*10 + bus_service_gain*(bus_service_index/50 - 1) + 20*new_bus_stop*bus_lanes_spawn_2`\n  - new: `bus_stop_access + total_bus_lanes*10 + bus_service_gain*(bus_service_index/50 - 1) + 20*new_bus_stop*bus_lanes_spawn_2 - 6*second_row_blocking*bus_lanes_spawn_2`\n- MODIFY `traffic_accidents` (passive, 0\u2013100, start 100) \u00b7 Number of accidents\n  - was: `100*pow(max(0,avg_speed)/50, 2.7) * min(1, pow(max(0,amount_of_cars)/1500, 0.5)) * min(1.3, max(0.6, pow((number_of_pedestrians+1)/2200, -0.5)))`\n  - new: `(100*pow(max(0,avg_speed)/50, 2.7) * min(1, pow(max(0,amount_of_cars)/1500, 0.5)) * min(1.3, max(0.6, pow((number_of_pedestrians+1)/2200, -0.5)))) * (1 + 0.15*(second_row_blocking - 1))`\n- MODIFY `car_attractivity_general` (passive, 0\u2013100, start 50) \u00b7 car_attractivity_general\n  - was: `base  - speed_limit*5  + max(-15, min(8, 6 + 48*(parking_availability - 1))) - 60*cars_replaced_share  + 40*( (total_car_lanes/(total_car_lanes + total_bike_lanes + total_bus_lanes + 0.001)) * (total_car_lanes/(total_car_lanes + total_bike_lanes + total_bus_lanes + 0.001)) * (3 - 2*(total_car_lanes/(total_car_lanes + total_bike_lanes + total_bus_lanes + 0.001))) - 0.5 )`\n  - new: `base  - speed_limit*5  + max(-15, min(8, 6 + 48*(parking_availability - 1))) - 60*cars_replaced_share  + 40*( (total_car_lanes/(total_car_lanes + total_bike_lanes + total_bus_lanes + 0.001)) * (total_car_lanes/(total_car_lanes + total_bike_lanes + total_bus_lanes + 0.001)) * (3 - 2*(total_car_lanes/(total_car_lanes + total_bike_lanes + total_bus_lanes + 0.001))) - 0.5 ) + 3*(1 - second_row_blocking)`\n- MODIFY `displaced_cars` (telemetry, 0\u20134000, start 0) \u00b7 Displaced traffic (rest of Berlin)\n  - was: `max(0, car_spawn_count_2 - (car_lanes_spawn_2_fit*800)*0.894)+ max(0, car_spawn_count_3 - (car_lanes_spawn_2_fit*800)*0.894)+ max(0, car_spawn_count_4 - (car_lanes_spawn_4_fit*800)*0.894)+ max(0, car_spawn_count_5 - (car_lanes_spawn_4_fit*800)*0.894)`\n  - new: `max(0, car_spawn_count_2 - (car_lanes_spawn_2_fit*800*(1 + 0.10*(1 - second_row_blocking)))*0.894)+ max(0, car_spawn_count_3 - (car_lanes_spawn_2_fit*800*(1 + 0.10*(1 - second_row_blocking)))*0.894)+ max(0, car_spawn_count_4 - (car_lanes_spawn_4_fit*800*(1 + 0.10*(1 - second_row_blocking)))*0.894)+ max(0, car_spawn_count_5 - (car_lanes_spawn_4_fit*800*(1 + 0.10*(1 - second_row_blocking)))*0.894)`\n- EDGE `second_row_blocking->noise_level`: y = baseline + 0.8*(x - 1) \u00b7 note: +0.8 dB at today's level, falls as the second row clears [estimate]\n- EDGE `second_row_blocking->no2`: y = baseline + 0.08*(x - 1)*max(0, 0.00814*amount_of_cars - 4*speed_limit) \u00b7 note: stop-and-go behind double-parked vans: +8 % of the traffic NO2 per index point (Kladeftiras & Antoniou 2013, TRR 2390) [estimate]\n- EDGE `second_row_blocking->pm25`: y = baseline + 0.05*(x - 1)*0.00235*amount_of_cars \u00b7 note: braking and pulling out: +5 % of the traffic PM2.5 per index point (Kladeftiras & Antoniou 2013, TRR 2390) [estimate]\n- No spawn change. Acceptance: index = 1.00 at the start; parcel + hub on today's street gives health about +1.8; a painted bike lane on 1/8 gives index about 1.27."}, {"sec": "SP 5", "id": "I3", "title": "Two roof sets with six options each", "impl": "- NEW `roof_a` (active, 0\u20135, start 0) \u00b7 Roof set A (3 roofs): 0 normal, 1 solar, 2 extension, 3 ext+green, 4 ext+solar, 5 rooftop garden\n- NEW `roof_b` (active, 0\u20135, start 0) \u00b7 Roof set B (2 roofs): same codes as roof_a\n- NEW `roofs_extended` (passive, 0\u20135, start 0) \u00b7 Roofs with an extension (of 5)\n  - formula: `((roof_a >= 2 && roof_a <= 4) ? 3 : 0) + ((roof_b >= 2 && roof_b <= 4) ? 2 : 0)`\n- NEW `roofs_green` (passive, 0\u20135, start 0) \u00b7 Roofs: extension with green roof (of 5)\n  - formula: `(roof_a == 3 ? 3 : 0) + (roof_b == 3 ? 2 : 0)`\n- NEW `roofs_garden` (passive, 0\u20135, start 0) \u00b7 Roofs: rooftop garden (of 5)\n  - formula: `(roof_a == 5 ? 3 : 0) + (roof_b == 5 ? 2 : 0)`\n- NEW `roofs_solar` (passive, 0\u20135, start 0) \u00b7 Roofs with solar (of 5) [effect open: Max]\n  - formula: `((roof_a == 1 || roof_a == 4) ? 3 : 0) + ((roof_b == 1 || roof_b == 4) ? 2 : 0)`\n- MODIFY `visual_greenery_index` (passive, 0\u2013100, start 0) \u00b7 Visual greenery index\n  - was: `100*(1 - exp(-2.3*( 0.625*min(1,greenery/39.04) + 0.1875*min(1,blue_infrastructure/2) + 0.1875*min(1,green_facades) )))`\n  - new: `100*(1 - exp(-2.3*( 0.625*min(1,greenery/39.04) + 0.1875*min(1,blue_infrastructure/2) + 0.1875*min(1,green_facades) + 0.06*min(1, roofs_garden/5) )))`\n- EDGE `roofs_green->temperature`: linear_scale slope -0.03 \u00b7 note: \u22120.03 \u00b0C per extensive green roof; street-canyon studies give 0.10\u20130.30 \u00b0C at pedestrian level (Buildings 12:2159, 2022). Max may replace.\n- EDGE `roofs_garden->temperature`: linear_scale slope -0.05 \u00b7 note: \u22120.05 \u00b0C per rooftop garden (intensive roofs cool more than extensive ones). Max may replace.\n- SPAWN MAP: SP 5: replace element `id_362` (roof) with two elements, \"roof set A (3 roofs)\" (node roof_a) and \"roof set B (2 roofs)\" (node roof_b), max_quantity 1, startingState \"normal roof\". Same 6 options in each, effect `set roof_x = code`: 0 normal roof (was `id_363`), 1 solar on old roof (was `id_365` solar_panels), 2 extension (was `id_462`), 3 extension + green roof (was `id_461` green_roof), 4 extension + solar (NEW option), 5 rooftop garden (was `id_364` roof_top_terasse). The game copies each choice onto its set of roofs (3 and 2)."}, {"sec": "SP 5", "id": "I4", "title": "Solar effect: open (Max)", "impl": "- Only if approved (option 1): NEW passive `local_solar_kwh_day` = `roofs_solar*22*900/365` (kWh/day, display only, no outgoing link)."}, {"sec": "SP 5", "id": "I5", "title": "Rooftop garden versus flat green roof: sources (Max)", "impl": "- NEW `rain_retention` (passive, 0\u2013100, start 0) \u00b7 Heavy rain held back on the map (% of a 30 mm cloudburst)\n  - formula: `100*min(1, ( 7.0*roofs_green + 14*roofs_garden + 81*sidewalk_extension_spawn_2 + 54*middle_part_covered_trees + 10*blue_infrastructure + 18*(lot_use == 4 ? 1 : 0) ) / 387)`\n- EDGE `roofs_green->temperature`: linear_scale slope -0.03 \u00b7 note: \u22120.03 \u00b0C per extensive green roof; street-canyon studies give 0.10\u20130.30 \u00b0C at pedestrian level (Buildings 12:2159, 2022). Max may replace.\n- EDGE `roofs_garden->temperature`: linear_scale slope -0.05 \u00b7 note: \u22120.05 \u00b0C per rooftop garden (intensive roofs cool more than extensive ones). Max may replace.\n- Values per roof to replace with Max's sources if they arrive: 7.0 m\u00b3 (green roof) and 14 m\u00b3 (garden) of rain held; \u22120.03 / \u22120.05 \u00b0C."}, {"sec": "SP 6", "id": "I6", "title": "Stacking building: 5 floors, 7 options + empty", "impl": "- NEW `local_work` (active, 0\u20135, start 0) \u00b7 Stack floors: co-working / makers space\n- MODIFY `new_typologies` (passive, 0\u20136, start 0) \u00b7 new typologies\n  - was: `supermarket + school + sport_facility + park + pharmacy_health + local_services`\n  - new: `min(6, min(1,supermarket) + min(1,school) + min(1,sport_facility) + min(1,park) + min(1,pharmacy_health) + min(1,local_services) + min(1,local_work))`\n- SPAWN MAP: SP 6: replace element `id_224` with 5 elements \"floor 1\" \u2026 \"floor 5\", each with `requires` on the floor below (floor n requires floor n\u22121 any non-empty option). Options in every floor (node_id only, the game adds +1): empty; kindergarten (node school, was `id_225`); sport hall (sport_facility, was `id_257`); co-working (local_work, was `id_371`); makers space (local_work, was `id_374`); retail (local_services, was `id_366`, merges `id_369` retail_lower); supermarket (supermarket, was `id_474`); mobility hub (mobility_hub, was `id_464`, merges `id_367` and `id_368` car parks). DELETE `id_370` office (moves to I8), `id_372` spa, `id_373` data_center, `id_226` park (moves to I10)."}, {"sec": "SP 6", "id": "I7", "title": "Mobility hub floor and the second-row delivery mini-game", "impl": "- NEW `mobility_hub` (active, 0\u20135, start 0) \u00b7 Stack floors: mobility hub (car-park layer + micro-hub)\n- MODIFY `parallel_parking` (passive, 0\u2013400, start 180) \u00b7 parking spaces on the map (kerb parking supply)\n  - was: `parking_spaces_map - spaces_1_8*(1 - (1-sidewalk_extension_spawn_2)*(1-bike_lanes_spawn_2)) - spaces_4_5*lane_4_5_open`\n  - new: `parking_spaces_map - spaces_1_8*(1 - (1-sidewalk_extension_spawn_2)*(1-bike_lanes_spawn_2)) - spaces_4_5*lane_4_5_open + 25*mobility_hub`\n- The micro-hub effect is in `second_row_blocking` (\u221245 % with mobility_hub \u2265 1) and `service_vehicle_delta` (\u221212 veh/h); see D1."}, {"sec": "SP 6", "id": "I8", "title": "High-rise: 50/50 office and residential (sim effect, Robert's task)", "impl": "- NEW `high_rise` (active, 0\u20131, start 0) \u00b7 High-rise on the stack (50/50 office-residential)\n- NEW `new_residents` (passive, 0\u20131000, start 0) \u00b7 New residents (roofs, tower, lot)\n  - formula: `9*roofs_extended + 105*high_rise + (lot_use == 1 ? 80 : 0) + (lot_use == 2 ? 40 : 0)`\n- NEW `district_scale` (passive, 1\u201320, start 1) \u00b7 District reading of new buildings (game decision)\n- NEW `new_trips_h` (passive, 0\u20135000, start 0) \u00b7 Peak-hour trips of new residents, workers, guests\n  - formula: `district_scale * ( new_residents*3.3*0.10 + 210*high_rise*0.40 + (lot_use == 3 ? 80*4*0.10 : 0) )`\n- SPAWN MAP: SP 6: NEW element \"high-rise\" with `requires` [{elem: floor 5, any_of: every non-empty floor-5 option}]; options \"no high-rise\" (start, set high_rise 0) and \"high-rise (50/50 office\u2013residential)\" (set high_rise 1).\n- district_scale stays 1 unless the feedback says otherwise (the page proposes 8 as the district reading). Game message when displaced_cars rises > 10 % after the tower: \"Your traffic system is out of sync: many more people now live in the district.\""}, {"sec": "SP 6", "id": "I9", "title": "How added functions and added residents counter each other (Robert's task)", "impl": "- NEW `local_capture` (passive, 0\u20130.6, start 0.27) \u00b7 Share of new trips walked locally\n  - formula: `min(0.5, 0.15 + 0.35*destination_density_index/100)`\n- MODIFY `effective_trip_demand` (passive, 0\u201330000, start 3500) \u00b7 effective_trip_demand\n  - was: `traffic_demand_input * (1 - substitutable_fraction)`\n  - new: `traffic_demand_input * (1 - substitutable_fraction) + new_trips_h*(1 - local_capture)`\n- MODIFY `number_of_pedestrians` (passive, 0\u20138800, start 50) \u00b7 Number of pedestrians/hour_walking\n  - was: `400*( 0.3*(1-exp(-2.2*public_space_quality/100))/0.889 + 0.7*(destination_density_index/100) ) * (1 - 0.20*rain)`\n  - new: `( 400*( 0.3*(1-exp(-2.2*public_space_quality/100))/0.889 + 0.7*(destination_density_index/100) ) + new_trips_h*local_capture ) * (1 - 0.20*rain)`"}, {"sec": "SP 9", "id": "I10", "title": "Lot B: one switch, five options, club at the start", "impl": "- NEW `lot_use` (active, 0\u20134, start 0) \u00b7 SP 9 lot: 0 club (start), 1 social housing, 2 luxury, 3 hotel / short-term, 4 playground\n- MODIFY `greenery` (passive, 0\u201340, start 0) \u00b7 part of the intersection covered by trees (% of 11,500 m\u00b2)\n  - was: `100*(1790*middle_part_covered_trees + 2700*sidewalk_extension_spawn_2)/11500`\n  - new: `100*(1790*middle_part_covered_trees + 2700*sidewalk_extension_spawn_2 + 600*(lot_use == 4 ? 1 : 0))/11500`\n- SPAWN MAP: SP 9, element `id_396`, startingState \"club\": `id_399` abandoned site \u2192 label \"club / bar\", set lot_use 0; DELETE `id_400` gastronomy (merged into the club); `id_397` social housing \u2192 set lot_use 1; `id_398` luxury building \u2192 label \"luxury housing\", set lot_use 2; `id_470` short-term apartments \u2192 label \"hotel / short-term apartments\", set lot_use 3; `id_471` playground \u2192 set lot_use 4 AND set park 1. Every other option must also set park 0."}, {"sec": "SP 7", "id": "I11", "title": "Public space and ground floors: on hold", "impl": "- SPAWN MAP: SP 7 stays as it is (on hold). If approved, delete only the blanks: option `id_469` (\"New option\"), and the empty sub-element `id_401` with its option `id_402`; clear `unlockedElemId` on `id_393`."}, {"sec": "Shared", "id": "I12", "title": "New output for the heavy rain event (Schwammstadt)", "impl": "- NEW `rain_retention` (passive, 0\u2013100, start 0) \u00b7 Heavy rain held back on the map (% of a 30 mm cloudburst)\n  - formula: `100*min(1, ( 7.0*roofs_green + 14*roofs_garden + 81*sidewalk_extension_spawn_2 + 54*middle_part_covered_trees + 10*blue_infrastructure + 18*(lot_use == 4 ? 1 : 0) ) / 387)`\n- Output only (feedback for the rain event); nothing reads it yet."}, {"sec": "Shared", "id": "I13", "title": "Everything at once (sanity check)", "impl": "- Run the checks under \"Acceptance\" below."}];
+const EXPORT_HEAD = "## How to implement (self-contained)\n\nProject folder: the NACHZIEHEN repo. Base commit `ebe2845`.\nFiles written for this plan (untracked until committed): `handover_red_modules/`\n- `build_proto.py`: **reference implementation** of every node, formula and edge below. It writes a scratch copy to `.tmp/meeting_plan/proto.json`, never to update.json.\n- `run_proto.js`: checks and scenarios on the editor's CES engine (`BCC_Editor_BCC (1).html`, between `/*CES-ENGINE-BEGIN*/` and `/*CES-ENGINE-END*/`).\n- `build_plan_page.py` + `impl_spec.py`: this page and this export.\n\nRules (project CLAUDE.md): work only inside the project folder; Python via `.venv/bin/python`; temp files in `./.tmp/`; ask before deleting files or pushing.\n\nOrder:\n1. Read every item below. **drop** = leave it out. **change** = follow the comment. **later** = leave it out but list it in the handover. **agree** or no answer = implement as specified.\n2. Apply the decisions to `build_proto.py` first, rerun `node handover_red_modules/run_proto.js` and confirm all PASS.\n3. I0 (start values) before anything else.\n4. Write `handover_red_modules/apply_red_modules.py`: back up `update.json` to `archive/update_before-red-modules.json`, then apply the same changes as `build_proto.py` to `update.json`, plus the spawn-map edits listed per item. Write a dated note (`2026-12-xx (red modules): \u2026`) with the sources and the remaining estimates into every new or changed node and edge. Keep `influences` and `influenced_by` in step on both nodes of every edge. New spawn ids: take them from `spawn.uid` and increment it.\n5. Re-run the checks (Acceptance), rebuild `spawn_tree` (`.venv/bin/python spawn_tree/build_spawn_tree.py`): the only red left should be SP 7.\n6. Write `handover_red_modules/HANDOVER_red_modules.md` (what changed, numbers before/after, remaining estimates) and commit when asked.\n\nAcceptance:\n- With every new switch at its start value and the kerb full, every existing node keeps its value (run_proto.js check 1; point OLD at the archive backup and NEW at update.json).\n- Every node formula compiles in the game parser; every scenario settles within the game's 16 passes.\n- Spot values (agreed start, district_scale 1), from run_proto.js: Wi-Fi \u2192 space activity 11.3; parcel + micro-hub on today's street \u2192 health +1.82, second-row index 0.34; roof sets A = 3, B = 5 \u2192 27 residents, rain held 12.7 %; high-rise \u00d71 on 5 floors (working street) \u2192 cars +20/h.\n";
+const SOURCES_MD = "## Sources\n\n1. Hampton, Livio & Sessions Goulet 2010, The Social Life of Wireless Urban Spaces, Journal of Communication 60(4):701\u2013722 (Wi-Fi in 7 parks and plazas; over half the users were working; a narrower social mix than other visitors): https://lirneasia.net/wp-content/uploads/2009/05/hampton.pdf\n2. IHK Berlin, BIEK & Fuhrgewerbe-Innung 2023, Pilotprojekt Ladezone Grunewaldstra\u00dfe (about 90 % of 900 businesses depend on loading zones; missing or blocked zones mean second-row delivery): https://www.ihk.de/berlin/politische-positionen-und-statistiken-channel/innovation/energie/pilotprojekt-ladezone-grunewaldstrasse-5071176\n3. ITF/OECD, Drop-off collection points / pick-up consolidation (pickup points cut van-km by bundling stops; InPost: about 600 parcels/day on 70 km against 60 by home delivery): https://www.itf-oecd.org/node/25137\n4. GWU / NUS model of Singapore's mixed locker and home delivery: distance +30 %, so lockers do not save van-km automatically: https://business.gwu.edu/node/8636\n5. ADFC Fahrradklima-Test 2024, results (lack of checks on illegal parking in bike lanes is among the worst-rated items, grade 4.7): https://www.adfc.de/fileadmin/user_upload/Radwelt/Radwelt_2025/06-11_RW0325_FKT.pdf\n6. BVG 2026, bus lane campaign (about 1,600 blocked bus lanes recorded per month); Tagesspiegel: parked vehicles in bus lanes are one of the main causes of BVG delays: https://www.bvg.de/de/unternehmen/medienportal/pressemitteilungen/2026-10-05-pm-busspurkampagne\n7. UDV 2020, Unfallrisiko Parken f\u00fcr schw\u00e4chere Verkehrsteilnehmer, Forschungsbericht 66 (18 % of crashes injuring pedestrians or cyclists involve parked vehicles, against 5 % in police statistics; for pedestrians the problem is blocked sight lines, whether the parking is legal or not): https://www.udv.de/resource/blob/81852/8d67339aacc9a8d2eb6862f79953ec7b/unfallristiko-parken-data.pdf\n8. Kladeftiras & Antoniou 2013, Simulation-Based Assessment of Double-Parking Impacts on Traffic and Environmental Conditions, TRR 2390:121\u2013130, doi:10.3141/2390-13 (Athens: less double parking improves every traffic indicator and cuts CO\u2082, CO and HC): https://trid.trb.org/view/1241177\n9. UTTRI 2017, Impacts of Illegal On-Street Parking on Toronto's CBD Congestion (summarises the Athens study as +10\u201315 % speed and \u221215\u201320 % delay): https://uttri.utoronto.ca/files/2017/09/Impacts-of-Illegal-On-Street-Parking-on-Torontos-CBD-Congestion.pdf\n10. Abgeordnetenhaus Berlin, Drucksache 19/23548 (living space per resident by district, 2024: Mitte 36.0 m\u00b2): https://pardok.parlament-berlin.de/starweb/adis/citat/VT/19/SchrAnfr/S19-23548.pdf\n11. TU Darmstadt & Pestel-Institut 2019, Deutschland-Studie: housing potential from roof extensions (summary): https://hausundgrund.de/sites/default/files/downloads/deutschlandstudiekurzfassung0_0.pdf\n12. Buildings 12(12):2159 (2022), green roofs in street canyons (Hangzhou, ENVI-met): pedestrian-level cooling of about 0.10\u20130.30 \u00b0C: https://www.mdpi.com/2075-5309/12/12/2159\n13. Frontiers in Environmental Science 2022, Evaluating the Cooling Performance of Green Roofs under Extreme Heat (the effect weakens with building height; negligible above about 40\u201360 m): https://doi.org/10.3389/fenvs.2022.874614\n14. Umweltatlas Berlin, Solaranlagen: method (planning yield 900 kWh per kW per year): https://www.berlin.de/umweltatlas/energie/solaranlagen/fortlaufend-aktualisiert/methode/\n15. Baunetz Wissen, Regenr\u00fcckhaltung durch Gr\u00fcnd\u00e4cher (annual retention: extensive 60\u201390 %, intensive almost 99 %; FLL runoff coefficient 0.3 for a 10\u201315 cm build-up): https://www.baunetzwissen.de/flachdach/fachwissen/gruendaecher/regenrueckhaltung-retention-durch-und-auf-gruendaechern-7791892\n16. Umweltbundesamt 2026, Schwammstadt: tender recommendation for green roofs (retention roofs hold far more than simple extensive ones): https://www.umweltbundesamt.de/system/files/medien/11850/publikationen/2026-10/Schwammstadt_Ausschreibungsempfehlung_Gr%C3%BCndach.pdf\n17. Penn State Extension, Green Roofs: 3\u20134 in (8\u201310 cm) of growing medium holds about 25 mm of rain per event: https://extension.psu.edu/green-roofs-benefits-and-design-considerations\n18. Stellplatzsatzung Heroldsberg 2025 (25 m\u00b2 per space including access) and Munich, Studie Quartiersgaragen 2023: https://stadt.muenchen.de/dam/jcr:5a6bb8e1-b5d3-4d63-a183-21cea236119f/230420_Studie_Quartiersgaragen_komprimiert.pdf\n19. Senatsverwaltung UVK 2019, KoMoDo: parcel delivery by cargo bike from shared micro-depots, Prenzlauer Berg (about 160,000 parcels and 38,000 cargo-bike km in one year): https://www.berlin.de/sen/uvk/presse/pressemitteilungen/2019/pressemitteilung.813512.php\n20. Land Berlin, Studie zu Potenzialen und Wirkungen von Mikro-Depots: https://www.berlin.de/sen/uvk/mobilitaet-und-verkehr/verkehrspolitik/forschungs-und-entwicklungsprojekte/abgeschlossene-projekte/mikro-depots-1639991.php\n21. Bremen, Richtlinie Fl\u00e4chenstandard B\u00fcror\u00e4ume (on average at most 15 m\u00b2 of office area per workplace; about 25 m\u00b2 of floor area with circulation): https://umwelt-online.de/recht/bau/laender/hb/bueroflrl.htm\n22. SrV 2023 Berlin, Steckbrief (3.3 trips per person per day, all residents): https://www.berlin.de/sen/uvk/_assets/verkehr/verkehrsdaten/zahlen-und-fakten/mobilitaet-in-staedten-srv-2023/srv_2023_berlin_steckbrief.pdf\n23. Senatsverwaltung Stadtentwicklung, Hochhausleitbild f\u00fcr Berlin (applies from about 35 m; mixed use required, commercial towers need a share of uses such as housing): https://www.berlin.de/sen/stadtentwicklung/planung/hochhausleitbild/\n24. Ewing et al. 2011, Traffic Generated by Mixed-Use Developments: Six-Region Study, J. Urban Planning and Development 137(3):248\u2013261, doi:10.1061/(ASCE)UP.1943-5444.0000068; EPA MXD model: https://ascelibrary.com/doi/10.1061/%28ASCE%29UP.1943-5444.0000068\n25. Senatsverwaltung Wohnen, Wohnberechtigungsschein (social housing is sized at one room per person): https://www.berlin.de/sen/wohnen/wissen-fuer-mieter/berliner-mietratgeber/wohnberechtigungsschein/\n26. CEQA hotel traffic study using ITE Trip Generation, land use 310 (daily vehicle trips = 10.84 \u00d7 rooms \u2212 423.5; ride-hailing about 10 % of vehicle trips; a US setting, so an upper bound): https://files.ceqanet.lci.ca.gov/256853-4/attachment/8n4oTM3tzCcmQxynWGTbAgZ9wYiHyCC5FS7IK2IvYU9-U2hvh2ba6yMeE4t3sX-eL8nO_sG6YClebzaf0";
+const KEY = 'red-modules-plan-feedback-v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+const state = load();
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+document.querySelectorAll('.fb').forEach(box => {
+  const id = box.dataset.item, s = state[id] || {};
+  const ta = box.querySelector('textarea');
+  ta.value = s.comment || '';
+  box.querySelectorAll('input[type=radio]').forEach(r => { if (r.value === s.decision) r.checked = true;
+    r.addEventListener('change', () => { state[id] = {...state[id], decision: r.value}; save(); mark(box); }); });
+  ta.addEventListener('input', () => { state[id] = {...state[id], comment: ta.value}; save(); mark(box); });
+  mark(box);
+});
+function mark(box) { const s = state[box.dataset.item] || {}; box.closest('.item').classList.toggle('done', !!(s.decision || s.comment)); }
+const gen = document.getElementById('general');
+gen.value = state.__general || '';
+gen.addEventListener('input', () => { state.__general = gen.value; save(); });
+function build() {
+  const lines = ['# Red modules → sim: feedback + implementation spec', '', 'Source page: handover_red_modules/red_modules_plan.html', 'Exported: ' + new Date().toISOString(), '',
+    'This file is self-contained: a new session can implement from it alone. Decisions and comments override the spec under each item.', '',
+    EXPORT_HEAD, '', '## Items', ''];
+  let sec = '';
+  for (const it of ITEMS) {
+    if (it.sec !== sec) { sec = it.sec; lines.push('## ' + sec, ''); }
+    const s = state[it.id] || {};
+    lines.push(`### ${it.id} · ${it.title}`, `- decision: **${s.decision || 'no answer'}**`);
+    if (s.comment && s.comment.trim()) lines.push('- comment: ' + s.comment.trim().replace(/\n/g, '\n  '));
+    if (it.impl) lines.push('', '**Implementation**', '', it.impl);
+    lines.push('');
+  }
+  lines.push('## General', '', (state.__general || '').trim() || '(none)', '');
+  lines.push(SOURCES_MD, '');
+  lines.push('```json', JSON.stringify({ items: ITEMS.map(it => ({ id: it.id, ...(state[it.id] || {}) })), general: state.__general || '' }, null, 1), '```');
+  return lines.join('\n');
+}
+const status = (t, keep) => { const el = document.getElementById('status'); el.textContent = t; if (!keep) setTimeout(() => { if (el.textContent === t) el.textContent = ''; }, 6000); };
+window.addEventListener('error', e => status('Page error: ' + e.message, true));
+function showText(md) {
+  const box = document.getElementById('outbox'), ta = document.getElementById('outtext');
+  ta.value = md; box.hidden = false; ta.focus(); ta.select(); box.scrollIntoView({block: 'nearest'});
+}
+function safeBuild() { try { return build(); } catch (e) { status('Could not build the export: ' + e.message, true); throw e; } }
+document.getElementById('save').onclick = async () => {
+  const md = safeBuild();
+  status('Saving…', true);
+  try {
+    const r = await fetch('http://127.0.0.1:8001/save', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: md });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    status('Saved: ' + await r.text());
+  } catch (e) {
+    status('Save helper not reachable (' + e.message + '). Showing the text instead: copy it, or use Download.', true);
+    showText(md);
+  }
+};
+document.getElementById('exp').onclick = () => {
+  const md = safeBuild();
+  try {
+    const url = URL.createObjectURL(new Blob([md], {type: 'text/markdown;charset=utf-8'}));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'red_modules_feedback.md'; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    status('Download started: red_modules_feedback.md (if nothing appears, use Save or Show text)');
+  } catch (e) { status('Download blocked (' + e.message + '). Showing the text instead.', true); showText(md); }
+};
+document.getElementById('copy').onclick = async () => {
+  const md = safeBuild();
+  try { await navigator.clipboard.writeText(md); status('Copied to clipboard'); }
+  catch (e) {
+    showText(md);
+    try { document.execCommand('copy') ? status('Copied to clipboard') : status('Copy blocked: the text is shown below, copy it by hand', true); }
+    catch (e2) { status('Copy blocked: the text is shown below, copy it by hand', true); }
+  }
+};
+document.getElementById('show').onclick = () => showText(safeBuild());
+document.getElementById('clear').onclick = () => { if (!confirm('Clear all answers and comments on this page?')) return; localStorage.removeItem(KEY); location.reload(); };
+</script>
+</body></html>

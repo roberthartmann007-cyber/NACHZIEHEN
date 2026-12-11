@@ -53,6 +53,19 @@ START = {
     "school": 0,
     "park": 0,
     "sport_facility": 0,
+    # Neighbourhood destinations that exist on Torstraße today (red modules plan I0,
+    # 2026-12-11): the retail floor of the stack must not count as new.
+    "local_services": 1,
+    # Red modules (handover_red_modules/apply_red_modules.py, 2026-12-11): nothing built
+    "public_wifi": 0,
+    "parcel_station": 0,
+    "roof_a": 0,
+    "roof_b": 0,
+    "local_work": 0,
+    "mobility_hub": 0,
+    "car_park_floors": 0,
+    "high_rise": 0,
+    "lot_use": 0,  # club / bar on lot B
     # Bus: no stop built at this intersection (bus_stops is a fixed 3, not a control)
     "new_bus_stop": 0,
 }
@@ -69,6 +82,11 @@ ELEMENT_START = {
     "id_358": "nothing",                    # facade
     "id_387": "nothing",                    # bus stop under the 2/7 bus lane
     "id_376": "parking",                    # SP 6 middle lane (new option)
+    # Red modules (2026-12-11); the five stack floors start empty ('')
+    "id_362": "normal roof",                # SP 5 roof set A
+    "id_480": "normal roof",                # SP 5 roof set B
+    "id_523": "no high-rise",               # SP 6 high-rise on floor 5
+    "id_396": "club / bar",                 # SP 9 lot B
 }
 
 # New "parking" options for the middle lane, so the map can show the start
