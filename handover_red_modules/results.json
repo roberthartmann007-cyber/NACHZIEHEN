@@ -86,9 +86,9 @@
    "detail": ""
   },
   {
-   "ok": false,
-   "label": "red (cosmetic) options only at SP 7 (16 red in total)",
-   "detail": "id_368 'car_park_lower', id_369 'retail_lower', id_370 'office', id_372 'spa', id_373 'data_center', id_400 'gastronomy'"
+   "ok": true,
+   "label": "red (cosmetic) options only at SP 7 (8 red in total)",
+   "detail": ""
   },
   {
    "ok": true,
@@ -96,7 +96,7 @@
    "detail": ""
   },
   {
-   "ok": false,
+   "ok": true,
    "label": "SP 9: club at the start; every lot option sets park",
    "detail": ""
   },
@@ -169,6 +169,11 @@
    "ok": true,
    "label": "I10: playground adds 5.22 % canopy and 4.7 % rain held (plan)",
    "detail": ""
+  },
+  {
+   "ok": true,
+   "label": "car-free street: hotel taxis and vans add no cars, accidents stay 0, no honking",
+   "detail": "cars 0, accidents 0.00"
   },
   {
    "ok": true,
@@ -3808,6 +3813,101 @@
     "car_spawn_count_5",
     "bike_spawn_count_2",
     "bike_spawn_count_3",
+    "trip_demand_spawn_2_h",
+    "trip_demand_spawn_3_h",
+    "trip_demand_spawn_4_h",
+    "trip_demand_spawn_5_h",
+    "trip_demand_spawn_6_h",
+    "flow_people_transit_and_pedestrians",
+    "displaced_traffic"
+   ]
+  },
+  "nocar_hotel": {
+   "label": "Hotel on lot B, street with no car lanes",
+   "base": {
+    "car_lanes_spawn_2": 0,
+    "bus_lanes_spawn_2": 1,
+    "bike_lanes_spawn_2": 1,
+    "tram_line_center": 1,
+    "carsharing": 1,
+    "car_lanes_spawn_4": 0,
+    "bike_lanes_spawn_4": 1,
+    "bus_lanes_spawn_4": 1
+   },
+   "change": {
+    "lot_use": 3,
+    "ns_outer_parking_spawn_4": 0,
+    "parcel_station": 1
+   },
+   "before": {
+    "effective_trip_demand": 9586.043772104207,
+    "amount_of_cars": 0,
+    "displaced_cars": 0,
+    "noise_level": 54,
+    "no2": 6,
+    "pm25": 10.4,
+    "temperature": 18.9998,
+    "health_index": 79.90078302946736,
+    "public_space_quality": 8.784464997286213,
+    "space_activity_index": 0,
+    "number_of_pedestrians": 122,
+    "visual_greenery_index": 0,
+    "greenery": 0,
+    "parallel_parking": 90,
+    "parking_occupancy": 1.3,
+    "car_share": 0,
+    "bike_share": 25.676921938532672,
+    "bus_share": 57.165914721729116,
+    "new_typologies": 3,
+    "new_residents": 0,
+    "new_trips_h": 0,
+    "local_capture": 0.27249999999999996,
+    "rain_retention": 0,
+    "service_vehicle_delta": 0,
+    "second_row_blocking": 1.368421052631579,
+    "mob_attract_bikes": 28,
+    "mob_attract_bus": 61.78947372237989,
+    "traffic_accidents": 0,
+    "local_solar_kwh_day": 0
+   },
+   "after": {
+    "effective_trip_demand": 9772.283772104207,
+    "amount_of_cars": 0,
+    "displaced_cars": 0,
+    "noise_level": 54,
+    "no2": 6,
+    "pm25": 10.4,
+    "temperature": 18.9998,
+    "health_index": 80.78016755069312,
+    "public_space_quality": 8.784464997286213,
+    "space_activity_index": 0,
+    "number_of_pedestrians": 191,
+    "visual_greenery_index": 0,
+    "greenery": 0,
+    "parallel_parking": 90,
+    "parking_occupancy": 1.3,
+    "car_share": 0,
+    "bike_share": 29.378409172119824,
+    "bus_share": 54.005921070088,
+    "new_typologies": 3,
+    "new_residents": 0,
+    "new_trips_h": 256,
+    "local_capture": 0.27249999999999996,
+    "rain_retention": 0,
+    "service_vehicle_delta": 8,
+    "second_row_blocking": 0.9578947368421052,
+    "mob_attract_bikes": 35,
+    "mob_attract_bus": 64.25263161711673,
+    "traffic_accidents": 0,
+    "local_solar_kwh_day": 0
+   },
+   "passes": 7,
+   "converged": true,
+   "outOfRange": [
+    "flow_people_transit",
+    "bike_spawn_count_2",
+    "bike_spawn_count_3",
+    "bike_spawn_count_4",
     "trip_demand_spawn_2_h",
     "trip_demand_spawn_3_h",
     "trip_demand_spawn_4_h",

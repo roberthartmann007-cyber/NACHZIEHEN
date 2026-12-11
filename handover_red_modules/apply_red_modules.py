@@ -192,8 +192,11 @@ node("service_vehicle_delta", "Delivery vans saved / taxis added (veh/h)", "pass
            "on lot B (about 80 guests, about 20 % of their trips by taxi, with empty returns). "
            "Sources: " + src(3, 19, 26) + ". [FLAG] estimate: all three numbers are values for this map; the ITE hotel rate [26] is a car-heavy "
            "US upper bound. The taxis are not multiplied by district_scale.")
-set_formula("amount_of_cars", "max(0, served_car /1.1 + service_vehicle_delta)")
-prepend("amount_of_cars", "+ service_vehicle_delta (vans saved by the parcel station / micro-hub, taxis added by the hotel), floored at 0.")
+# min(1, served_car): on a street with no car traffic (no car lanes) there are no vans to save and no taxis to add;
+# without it the hotel's taxis kept 12 cars on a car-free street and the "no cars → no accidents" rule stopped firing.
+set_formula("amount_of_cars", "max(0, served_car /1.1 + service_vehicle_delta*min(1, served_car))")
+prepend("amount_of_cars", "+ service_vehicle_delta (vans saved by the parcel station / micro-hub, taxis added by the hotel), only while the "
+        "street carries car traffic (× min(1, served_car)), floored at 0.")
 
 set_formula("mob_attract_bikes", expr("mob_attract_bikes")
             + " - 5*second_row_blocking*min(1, bike_lanes_spawn_2)*(1 - min(1, bike_lane_protection/4))")
@@ -223,8 +226,10 @@ for d, txt, s in [("mob_attract_bikes", "− 5·index in an unprotected E-W bike
                   ("displaced_cars", "lane capacity × (1 + 0.10·(1 − index)) [estimate].", src(8, 9))]:
     link("second_row_blocking", d, txt, source=s)
 link("second_row_blocking", "noise_level", "+0.8 dB at today's level, falls as the second row clears (honking, braking, pulling out). "
+     "Only with car traffic (× min(1, amount_of_cars)): on a car-free street nobody honks at the vans. "
      "The honking sound in VR follows the same index. [FLAG] estimate: the dB value is not sourced.",
-     {"type": "equation", "mode": "absolute", "expression": "y = baseline + 0.8*(x - 1)", "label": "second-row delivery: +0.8 dB per index point"},
+     {"type": "equation", "mode": "absolute", "expression": "y = baseline + 0.8*(x - 1)*min(1, amount_of_cars)",
+      "label": "second-row delivery: +0.8 dB per index point (with car traffic)"},
      source=src(8))
 link("second_row_blocking", "no2", "Stop-and-go behind double-parked vans: +8 % of the traffic NO2 per index point (speed +10–15 %, delay −15–20 % "
      "when double parking is cut). [FLAG] estimate: 8 % sits inside the range.",

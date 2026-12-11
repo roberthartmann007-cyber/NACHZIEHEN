@@ -3,7 +3,7 @@
 Reads update.json, writes a SCRATCH copy to .tmp/meeting_plan/proto.json with the
 proposed nodes, formula edits and edges. It never writes update.json: the plan
 still needs the team's feedback (see red_modules_plan.html). The next session
-turns this into the real apply script.
+turns this into the real apply script. SUPERSEDED on 2026-12-11 by apply_red_modules.py (the decisions applied).
 
 Run: .venv/bin/python handover_red_modules/build_proto.py
 """

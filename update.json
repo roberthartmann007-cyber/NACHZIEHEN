@@ -213,14 +213,14 @@
         "served_car",
         "service_vehicle_delta"
       ],
-      "notes": "2026-12-11 (red modules): + service_vehicle_delta (vans saved by the parcel station / micro-hub, taxis added by the hotel), floored at 0. Vehicles/h = constrained car flow (served_car people) / occupancy 1.1. Driven by the mode-share model; emissions edges (no2/pm25/noise) calibrated for this true-vehicle scale.",
+      "notes": "2026-12-11 (red modules): + service_vehicle_delta (vans saved by the parcel station / micro-hub, taxis added by the hotel), only while the street carries car traffic (× min(1, served_car)), floored at 0. Vehicles/h = constrained car flow (served_car people) / occupancy 1.1. Driven by the mode-share model; emissions edges (no2/pm25/noise) calibrated for this true-vehicle scale.",
       "priority": "high",
       "value_kind": "absolute",
       "unit": "car/hour",
       "passive_precision": "rounded",
       "node_formula": {
         "enabled": true,
-        "expression": "max(0, served_car /1.1 + service_vehicle_delta)"
+        "expression": "max(0, served_car /1.1 + service_vehicle_delta*min(1, served_car))"
       },
       "baseline_value": 0,
       "value": 1,
@@ -9390,15 +9390,15 @@
     "second_row_blocking->noise_level": {
       "value": "",
       "source": "[8] Kladeftiras & Antoniou 2013, Simulation-Based Assessment of Double-Parking Impacts on Traffic and Environmental Conditions, TRR 2390:121–130, doi:10.3141/2390-13, https://trid.trb.org/view/1241177",
-      "notes": "2026-12-11 (red modules): +0.8 dB at today's level, falls as the second row clears (honking, braking, pulling out). The honking sound in VR follows the same index. [FLAG] estimate: the dB value is not sourced.",
+      "notes": "2026-12-11 (red modules): +0.8 dB at today's level, falls as the second row clears (honking, braking, pulling out). Only with car traffic (× min(1, amount_of_cars)): on a car-free street nobody honks at the vans. The honking sound in VR follows the same index. [FLAG] estimate: the dB value is not sourced.",
       "status": "assumption",
       "confidence": "low",
       "weight": 1,
       "formula": {
         "type": "equation",
         "mode": "absolute",
-        "expression": "y = baseline + 0.8*(x - 1)",
-        "label": "second-row delivery: +0.8 dB per index point"
+        "expression": "y = baseline + 0.8*(x - 1)*min(1, amount_of_cars)",
+        "label": "second-row delivery: +0.8 dB per index point (with car traffic)"
       },
       "color": "",
       "issue_status": "none",
@@ -10191,13 +10191,7 @@
           "id_366",
           "id_474",
           "id_464",
-          "id_367",
-          "id_226",
-          "id_368",
-          "id_369",
-          "id_370",
-          "id_372",
-          "id_373"
+          "id_367"
         ],
         "node_id": "",
         "max_quantity": 1
@@ -10411,8 +10405,7 @@
           "id_394",
           "id_466",
           "id_467",
-          "id_468",
-          "id_469"
+          "id_468"
         ],
         "node_id": "",
         "max_quantity": 1
@@ -10431,23 +10424,7 @@
           "id_397",
           "id_398",
           "id_470",
-          "id_471",
-          "id_400"
-        ],
-        "node_id": "",
-        "max_quantity": 1
-      },
-      "id_401": {
-        "id": "id_401",
-        "name": "New sub-element",
-        "type": "lane",
-        "startingState": "",
-        "spawnPointId": "id_379",
-        "x": null,
-        "y": null,
-        "parentOptionId": "id_393",
-        "options": [
-          "id_402"
+          "id_471"
         ],
         "node_id": "",
         "max_quantity": 1
@@ -10835,13 +10812,6 @@
         "elemId": "id_224",
         "node_id": "school"
       },
-      "id_226": {
-        "id": "id_226",
-        "label": "park",
-        "unlockedElemId": null,
-        "elemId": "id_224",
-        "node_id": "park"
-      },
       "id_257": {
         "id": "id_257",
         "label": "sport hall",
@@ -11100,42 +11070,12 @@
         "elemId": "id_224",
         "node_id": "car_park_floors"
       },
-      "id_368": {
-        "id": "id_368",
-        "label": "car_park_lower",
-        "unlockedElemId": null,
-        "elemId": "id_224"
-      },
-      "id_369": {
-        "id": "id_369",
-        "label": "retail_lower",
-        "unlockedElemId": null,
-        "elemId": "id_224"
-      },
-      "id_370": {
-        "id": "id_370",
-        "label": "office",
-        "unlockedElemId": null,
-        "elemId": "id_224"
-      },
       "id_371": {
         "id": "id_371",
         "label": "co-working",
         "unlockedElemId": null,
         "elemId": "id_224",
         "node_id": "local_work"
-      },
-      "id_372": {
-        "id": "id_372",
-        "label": "spa",
-        "unlockedElemId": null,
-        "elemId": "id_224"
-      },
-      "id_373": {
-        "id": "id_373",
-        "label": "data_center",
-        "unlockedElemId": null,
-        "elemId": "id_224"
       },
       "id_374": {
         "id": "id_374",
@@ -11174,7 +11114,7 @@
       "id_393": {
         "id": "id_393",
         "label": "cafe",
-        "unlockedElemId": "id_401",
+        "unlockedElemId": null,
         "elemId": "id_391",
         "node_id": "cafe"
       },
@@ -11247,18 +11187,6 @@
             "value": 0
           }
         ]
-      },
-      "id_400": {
-        "id": "id_400",
-        "label": "gastronomy",
-        "unlockedElemId": null,
-        "elemId": "id_396"
-      },
-      "id_402": {
-        "id": "id_402",
-        "label": "",
-        "unlockedElemId": null,
-        "elemId": "id_401"
       },
       "id_404": {
         "id": "id_404",
@@ -11658,13 +11586,6 @@
       "id_468": {
         "id": "id_468",
         "label": "bakery",
-        "unlockedElemId": null,
-        "elemId": "id_391",
-        "node_id": ""
-      },
-      "id_469": {
-        "id": "id_469",
-        "label": "New option",
         "unlockedElemId": null,
         "elemId": "id_391",
         "node_id": ""

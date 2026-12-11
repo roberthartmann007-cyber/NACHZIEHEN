@@ -195,6 +195,10 @@ s = out.scenarios.lot_4;
 check(near(s.after.greenery, 5.22, 0.01) && near(s.after.rain_retention, 4.65, 0.05), 'I10: playground adds 5.22 % canopy and 4.7 % rain held (plan)');
 s = S('all', 'All modules at once (working street)', WORKING, { ...AF, public_wifi: 1, parcel_station: 1, roof_a: 3, roof_b: 5, ...FIVE, car_park_floors: 0, high_rise: 1, lot_use: 1 });
 s = S('all_max', 'Everything maxed, street today', {}, { ...AF, public_wifi: 1, parcel_station: 1, roof_a: 4, roof_b: 2, school: 1, sport_facility: 1, local_work: 1, mobility_hub: 1, car_park_floors: 1, high_rise: 1, lot_use: 3 });
+const NOCAR = { car_lanes_spawn_2: 0, bus_lanes_spawn_2: 1, bike_lanes_spawn_2: 1, tram_line_center: 1, carsharing: 1, car_lanes_spawn_4: 0, bike_lanes_spawn_4: 1, bus_lanes_spawn_4: 1 };
+s = S('nocar_hotel', 'Hotel on lot B, street with no car lanes', NOCAR, { lot_use: 3, ...AF, parcel_station: 1 });
+check(s.after.amount_of_cars === 0 && s.after.traffic_accidents === 0 && s.after.noise_level === s.before.noise_level,
+  'car-free street: hotel taxis and vans add no cars, accidents stay 0, no honking', `cars ${s.after.amount_of_cars}, accidents ${s.after.traffic_accidents.toFixed(2)}`);
 const conv = Object.values(out.scenarios).filter(x => !x.converged || x.passes > CES.MAX_PASSES).map(x => x.label);
 check(!conv.length, `every scenario settles within the game's ${CES.MAX_PASSES} passes`, conv.join(', ') || `max ${Math.max(...Object.values(out.scenarios).map(x => x.passes))}`);
 
