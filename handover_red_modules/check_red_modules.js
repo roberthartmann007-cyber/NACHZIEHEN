@@ -113,8 +113,7 @@ const maxId = Math.max(...[...Object.keys(E), ...Object.keys(O), ...Object.keys(
 if (+sp.uid < maxId) probs.push(`spawn.uid ${sp.uid} < highest id ${maxId}`);
 check(!probs.length, 'spawn map is consistent (options, elements, requires, starting states, uid)', probs.join('; '));
 const red = Object.entries(O).filter(([, o]) => !(o.node_id && NODES[o.node_id]) && !(o.effects && o.effects.length));
-const redOutside = red.filter(([, o]) => E[o.elemId].spawnPointId !== 'id_379');
-check(!redOutside.length, `red (cosmetic) options only at SP 7 (${red.length} red in total)`, redOutside.map(([k, o]) => `${k} '${o.label}'`).join(', '));
+check(!red.length, 'no red (cosmetic) option left on the spawn map', red.map(([k, o]) => `${k} '${o.label}'`).join(', '));
 // stack chain: floor n requires floor n-1, high-rise requires floor 5
 const floors = Object.values(E).filter(e => /^stack floor \d$/.test(e.name)).sort((a, b) => a.name.localeCompare(b.name));
 const chainOk = floors.length === 5 && floors.every((f, i) => i === 0 ? !f.requires : f.requires?.[0]?.elem === floors[i - 1].id);

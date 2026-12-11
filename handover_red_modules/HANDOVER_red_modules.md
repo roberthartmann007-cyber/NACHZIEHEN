@@ -3,11 +3,14 @@
 Every red (cosmetic) spawn option outside SP 7 now reaches the sim, was merged into one that does, or was cut, as
 decided after the testing workshop. SP 7 stays on hold. Decisions: `red_modules_feedback.md` (all items agreed except
 I7 → changed; I8 → district scale; I4 → mention in the docs; I11 → commit before deleting).
+Follow-up the same day: the remaining unconnected SP 7 options (kiosk ×5, kindergarten, bicycle shop, bakery) were also
+taken off the map, so no red option is left. When SP 7 comes back, reconnect them as planned: kindergarten → school,
+bakery → local_services, bicycle shop → bike_parking (+1), kiosk → community_pavilion.
 
 - Apply: `.venv/bin/python handover_red_modules/apply_red_modules.py --delete` (reads `archive/update_before-red-modules.json`, writes `update.json`; re-runnable)
 - Check: `node handover_red_modules/check_red_modules.js` (writes `results.json`; all checks pass)
 - Start state: `handover_source_of_truth/set_start_state.py` now knows `local_services: 1` and every new switch
-- Spawn tree: `.venv/bin/python spawn_tree/build_spawn_tree.py` → 141 options, 8 red, all at SP 7
+- Spawn tree: `.venv/bin/python spawn_tree/build_spawn_tree.py` → 133 options, none red
 - Commits: `1eb490e` connects everything without deleting; the next commit deletes the merged/cut options and the SP 7 blanks.
 - Note: `archive/` is git-ignored, so the backup only exists on this machine. It equals `update.json` at `ebe2845` plus the I0 re-pin.
 
@@ -46,7 +49,9 @@ SP 5 roof split into sets A/B with "extension + solar" as a new option. SP 6 `id
 placement); roof, lot and high-rise options set their code with `effects`. SP 9 lot options set `lot_use` and `park` (1 only for the
 playground). Deleted in the second commit: `id_226` park (moved to the SP 9 playground), `id_368` car_park_lower, `id_369`
 retail_lower (merged), `id_370` office (moved into the high-rise), `id_372` spa, `id_373` data_center (cut), `id_400` gastronomy
-(merged into the club), and the SP 7 blanks `id_469`, `id_401`/`id_402` (`id_393` no longer unlocks anything).
+(merged into the club), the SP 7 blanks `id_469`, `id_401`/`id_402` (`id_393` no longer unlocks anything), and, in a follow-up
+commit, the unconnected SP 7 options `id_411`, `id_421`, `id_430`, `id_439`, `id_448` (kiosk), `id_466` (kindergarten), `id_467`
+(bicycle shop), `id_468` (bakery).
 
 ## Decisions from the feedback, as built
 
@@ -92,7 +97,7 @@ Rule I9 (tower on the working street, walked share / added trips / health): ×1 
 
 `check_red_modules.js`, all pass: start values; every existing node unchanged in 11 scenes (kerb full, no E-W bike/bus lane);
 formulas and edge equations compile in the game parser; influences/influenced_by in step; every new link has an edge with a dated
-note; spawn map consistent (options, elements, `requires`, starting states, uid); red only at SP 7; the plan's spot values
+note; spawn map consistent (options, elements, `requires`, starting states, uid); no red option left; the plan's spot values
 (Wi-Fi 11.3, parcel +0.92, roof mix 27 residents / 12.7 % / −0.19 °C, index 1.27 with a painted bike lane, playground 5.22 %);
 every scenario settles within 10 of the game's 16 passes; a sweep of 1,500 random streets × module mixes: all settle, no NaN, no new
 or changed node outside its range, no node out of range that was not already out of range on the same streets before.

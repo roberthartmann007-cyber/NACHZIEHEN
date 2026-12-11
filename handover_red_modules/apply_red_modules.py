@@ -6,8 +6,9 @@ I8 (district_scale = 8). Draft code: build_proto.py. Numbers: check_red_modules.
 
 Reads  archive/update_before-red-modules.json (made from update.json on the first run, after the
        I0 start-state re-pin), writes update.json. Re-runnable: it always starts from the backup.
-Flags  --delete   also delete the spawn options that the plan merges or cuts and the blank
-                  entries of I11 (done as a separate, second commit, as asked in the feedback).
+Flags  --delete   also delete the spawn options that the plan merges or cuts, the blank
+                  entries of I11 (done as a separate, second commit, as asked in the feedback)
+                  and the remaining unconnected SP 7 options (kiosk, kindergarten, bicycle shop, bakery).
 
 usage: .venv/bin/python handover_red_modules/apply_red_modules.py [--delete]
 """
@@ -535,11 +536,17 @@ E["id_396"]["options"] = [o for o, _, _ in LOT] + ([] if DELETE else ["id_400"])
 
 # Deletions (second commit): merged / cut options and the blank SP 7 entries (I11)
 if DELETE:
-    for oid in CUT6 + ["id_400", "id_469", "id_402"]:
+    # SP 7 options that reach no node (kiosk ×5, kindergarten, bicycle shop, bakery): taken off the map on
+    # 2026-12-11 at the user's request, since SP 7 stays on hold. When SP 7 comes back, reconnect them as
+    # planned (kindergarten → school, bakery → local_services, bicycle shop → bike_parking, kiosk → community_pavilion).
+    SP7_RED = ["id_411", "id_421", "id_430", "id_439", "id_448", "id_466", "id_467", "id_468"]
+    gone = set(CUT6 + ["id_400", "id_469", "id_402"] + SP7_RED)
+    for oid in gone:
         O.pop(oid, None)
     E.pop("id_401", None)
     O["id_393"]["unlockedElemId"] = None
-    E["id_391"]["options"] = [o for o in E["id_391"]["options"] if o != "id_469"]
+    for e in E.values():
+        e["options"] = [o for o in e["options"] if o not in gone]
 sp["uid"] = _uid[0]
 
 # ---------------------------------------------------------------- write

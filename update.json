@@ -10402,10 +10402,7 @@
         "parentOptionId": null,
         "options": [
           "id_393",
-          "id_394",
-          "id_466",
-          "id_467",
-          "id_468"
+          "id_394"
         ],
         "node_id": "",
         "max_quantity": 1
@@ -10445,7 +10442,6 @@
           "id_408",
           "id_409",
           "id_410",
-          "id_411",
           "id_412"
         ],
         "node_id": "",
@@ -10467,7 +10463,6 @@
           "id_418",
           "id_419",
           "id_420",
-          "id_421",
           "id_422"
         ],
         "node_id": "",
@@ -10489,7 +10484,6 @@
           "id_427",
           "id_428",
           "id_429",
-          "id_430",
           "id_431"
         ],
         "node_id": "",
@@ -10511,7 +10505,6 @@
           "id_436",
           "id_437",
           "id_438",
-          "id_439",
           "id_440"
         ],
         "node_id": "",
@@ -10533,7 +10526,6 @@
           "id_445",
           "id_446",
           "id_447",
-          "id_448",
           "id_449"
         ],
         "node_id": "",
@@ -11230,12 +11222,6 @@
         "elemId": "id_403",
         "node_id": "accessible_comfort_station"
       },
-      "id_411": {
-        "id": "id_411",
-        "label": "kiosk",
-        "unlockedElemId": null,
-        "elemId": "id_403"
-      },
       "id_412": {
         "id": "id_412",
         "label": "community_pavilion",
@@ -11284,12 +11270,6 @@
         "unlockedElemId": null,
         "elemId": "id_414",
         "node_id": "accessible_comfort_station"
-      },
-      "id_421": {
-        "id": "id_421",
-        "label": "kiosk",
-        "unlockedElemId": null,
-        "elemId": "id_414"
       },
       "id_422": {
         "id": "id_422",
@@ -11340,12 +11320,6 @@
         "elemId": "id_423",
         "node_id": "accessible_comfort_station"
       },
-      "id_430": {
-        "id": "id_430",
-        "label": "kiosk",
-        "unlockedElemId": null,
-        "elemId": "id_423"
-      },
       "id_431": {
         "id": "id_431",
         "label": "community_pavilion",
@@ -11395,12 +11369,6 @@
         "elemId": "id_432",
         "node_id": "accessible_comfort_station"
       },
-      "id_439": {
-        "id": "id_439",
-        "label": "kiosk",
-        "unlockedElemId": null,
-        "elemId": "id_432"
-      },
       "id_440": {
         "id": "id_440",
         "label": "community_pavilion",
@@ -11449,12 +11417,6 @@
         "unlockedElemId": null,
         "elemId": "id_441",
         "node_id": "accessible_comfort_station"
-      },
-      "id_448": {
-        "id": "id_448",
-        "label": "kiosk",
-        "unlockedElemId": null,
-        "elemId": "id_441"
       },
       "id_449": {
         "id": "id_449",
@@ -11568,27 +11530,6 @@
         "unlockedElemId": null,
         "elemId": "id_224",
         "node_id": "mobility_hub"
-      },
-      "id_466": {
-        "id": "id_466",
-        "label": "kindergarten",
-        "unlockedElemId": null,
-        "elemId": "id_391",
-        "node_id": ""
-      },
-      "id_467": {
-        "id": "id_467",
-        "label": "bicycle shop",
-        "unlockedElemId": null,
-        "elemId": "id_391",
-        "node_id": ""
-      },
-      "id_468": {
-        "id": "id_468",
-        "label": "bakery",
-        "unlockedElemId": null,
-        "elemId": "id_391",
-        "node_id": ""
       },
       "id_470": {
         "id": "id_470",
