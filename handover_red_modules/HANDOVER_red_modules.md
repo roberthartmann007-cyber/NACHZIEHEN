@@ -22,6 +22,23 @@ bakery → local_services, bicycle shop → bike_parking (+1), kiosk → communi
   with differing NPC behaviour, to be added later. The same sim, but SP 7 still holds the kiosk, kindergarten, bicycle shop and
   bakery options, which are not connected yet. Start from here (or reconnect them as listed above) when that layer is built.
 
+## Map and sim: one shared basis (checked 2026-12-11)
+
+Designer (spawn map) and developer (sim) both work from `update.json` at this commit.
+
+- **Map → sim:** all 133 spawn options are valid. 127 point to an existing sim node, none to a missing one. The other 6 are
+  empty states with no node on purpose: "nothing" ×2, "parking" ×3, "unused groundfloor".
+- **Every placeable module has an effect on the sim**, except the public space modules: plaza_trees, quiet_garden,
+  accessible_comfort_station, community_pavilion and playground. They sit in the public space elements (id_403, id_414,
+  id_423, id_432, id_441); playground also in id_317 and id_376. They only feed the plaza budget nodes (`plaza_cells_used`,
+  `plaza_modules_used`, `plaza_upkeep_used`, `plaza_income`, `plaza_check_*`), which feed nothing. This is on purpose: they
+  wait for the extra funding for the public space layer, which will link them into the indices.
+- **Sim nodes with no map spot** (not placeable, so no gap for the designer):
+  - scenario inputs: neutral_weather, extreme_summer_heat, rain, traffic_demand_input;
+  - model only for now: park, pharmacy_health, bus_lanes_spawn_4, bus_service_index, bus_service_gain;
+  - leftovers: inclusive_play_court and separated_dog_garden are still in the file, although commit `72d4a20` says it
+    deleted them. Both are 0 and have no spawn option; remove them with the public space layer.
+
 ## What changed
 
 **I0 start values** (re-pinned with `set_start_state.py`): school 0 (was 1), park 0 (was 1), protected_intersection 0 (was 4),
