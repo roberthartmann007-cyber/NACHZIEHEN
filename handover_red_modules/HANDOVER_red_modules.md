@@ -14,6 +14,14 @@ bakery → local_services, bicycle shop → bike_parking (+1), kiosk → communi
 - Commits: `1eb490e` connects everything without deleting; the next commit deletes the merged/cut options and the SP 7 blanks.
 - Note: `archive/` is git-ignored, so the backup only exists on this machine. It equals `update.json` at `ebe2845` plus the I0 re-pin.
 
+## Versions (git tags)
+
+- **`sim-working-2026-12-11`**: the fully working version. Every option on the spawn map reaches the sim, no red option is left,
+  all checks pass. SP 7 keeps only its connected modules (café, unused ground floor, public space modules).
+- **`basis-for-extra-public-space-layer-with-differing-NPC-behaviour`** (commit `a888e10`): basis for the extra public space layer
+  with differing NPC behaviour, to be added later. The same sim, but SP 7 still holds the kiosk, kindergarten, bicycle shop and
+  bakery options, which are not connected yet. Start from here (or reconnect them as listed above) when that layer is built.
+
 ## What changed
 
 **I0 start values** (re-pinned with `set_start_state.py`): school 0 (was 1), park 0 (was 1), protected_intersection 0 (was 4),
